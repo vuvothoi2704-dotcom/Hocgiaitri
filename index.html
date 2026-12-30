@@ -135,8 +135,41 @@
   </main>
 
   <script>
-    const EXTRA_LESSONS = [];
-    const EXTRA_HANZI = {};
+    const EXTRA_LESSONS = [
+  ["Chặng 1 (Mở rộng): Biến điệu & Đọc chuẩn", "Quy tắc đọc nhanh hay gặp khi ghép từ.", [
+    ["Biến điệu thanh 3","你好|nǐ hǎo|xin chào;可以|kěyǐ|có thể;很好|hěn hǎo|rất tốt;了解|liǎojiě|hiểu rõ"],
+    ["Biến điệu 一 & 不","第一|dì yī|thứ nhất;一共|yígòng|tổng cộng;不是|bú shì|không phải;不错|bú cuò|không tệ;不行|bù xíng|không được"]
+  ]],
+  ["Chặng 1 (Mở rộng): Số, Lượng từ & Chốt nhanh", "Đếm số, kiểm kê và xác nhận gọn trong tin nhắn.", [
+    ["Mốc số & lượng từ","零|líng|0;百|bǎi|trăm;千|qiān|nghìn;万|wàn|vạn;个|gè|cái/chiếc;件|jiàn|kiện/món;台|tái|máy/thiết bị;批|pī|lô;套|tào|bộ"],
+    ["Hỏi số & xác nhận","多少|duōshao|bao nhiêu;几|jǐ|mấy;够|gòu|đủ;块|kuài|tệ;对|duì|đúng;行|xíng|được;收到|shōudào|đã nhận;确认|quèrèn|xác nhận;没问题|méi wèntí|không vấn đề"]
+  ]],
+  ["Chặng 1 (Mở rộng): Giao tiếp & Đi lại", "Dùng ngay cho sinh hoạt, hỏi đường và trao đổi đời sống.", [
+    ["Đời sống nhanh","没关系|méi guānxi|không sao;等一下|děng yíxià|đợi một chút;明白|míngbai|hiểu rồi;不知道|bù zhīdào|không biết"],
+    ["Đi lại cơ bản","哪里|nǎlǐ|ở đâu;这里|zhèlǐ|ở đây;去|qù|đi;回|huí|về;开|kāi|lái xe / mở"]
+  ]],
+  ["Chặng 2 (Mở rộng): Giao tiếp & Làm việc", "Nối tiếp sau Chặng 1: đặt lịch, kiểm hàng, báo giá & xử lý lỗi.", [
+    ["Hỏi giá & số lượng","报价|bàojià|báo giá;单价|dānjià|đơn giá;现货|xiànhuò|hàng có sẵn;起订量|qǐdìngliàng|MOQ;折扣|zhékòu|chiết khấu"],
+    ["Giao nhận & bảo hành","发货|fāhuò|giao hàng;到货|dàohuò|nhận hàng;质检|zhìjiǎn|kiểm tra chất lượng;故障|gùzhàng|lỗi/hỏng;保修|bǎoxiū|bảo hành"],
+    ["Đời sống & lịch hẹn","几点|jǐ diǎn|mấy giờ;什么时候|shénme shíhou|khi nào;帮忙|bāngmáng|giúp đỡ;算了|suànle|thôi vậy;改天|gǎitiān|hôm khác"]
+  ]]
+];
+
+const EXTRA_HANZI = {
+  "零": { py:"líng", vi:"Số 0", story:"雨 (mưa) + 令 (hiệu lệnh) → hạt mưa nhỏ li ti.", parts:["雨: mưa","令: mệnh lệnh"] },
+  "百": { py:"bǎi", vi:"Trăm", story:"一 (một) + 白 (trắng) → mốc trăm.", parts:["一: một","白: trắng"] },
+  "千": { py:"qiān", vi:"Nghìn", story:"丿 (phẩy) + 十 (mười) → gấp nhiều lần mười.", parts:["丿: phẩy","十: mười"] },
+  "万": { py:"wàn", vi:"Vạn (10.000)", story:"Chữ giản thể của 萬, dùng nhiều khi đếm số lớn.", parts:["一: ngang","𠃌: gập móc"] },
+  "个": { py:"gè", vi:"Cái / Chiếc", story:"人 (người) + 丨 (sổ) → đơn vị đếm cơ bản.", parts:["人: người","丨: nét sổ"] },
+  "件": { py:"jiàn", vi:"Kiện / Món", story:"亻 (người) + 牛 (trâu) → vật phẩm/kiện hàng.", parts:["亻: người đứng","牛: trâu"] },
+  "台": { py:"tái", vi:"Máy / Thiết bị", story:"厶 (riêng) + 口 (miệng) → lượng từ cho máy móc.", parts:["厶: tư","口: miệng"] },
+  "批": { py:"pī", vi:"Lô hàng", story:"扌 (tay) + 比 (so sánh) → chia theo lô.", parts:["扌: tay","比: so sánh"] },
+  "套": { py:"tào", vi:"Bộ", story:"大 (lớn) + khung bao → một bộ hoàn chỉnh.", parts:["大: lớn","长: nét bao"] },
+  "报": { py:"bào", vi:"Báo / Khai", story:"扌 (tay) + 幸/ khung → báo cáo, niêm yết.", parts:["扌: tay","报: báo"] },
+  "货": { py:"huò", vi:"Hàng hóa", story:"化 (biến đổi) + 贝 (tiền/vật giá trị) → hàng hóa.", parts:["化: biến đổi","贝: tiền/tài sản"] },
+  "修": { py:"xiū", vi:"Sửa chữa", story:"亻 (người) + 攸 → chỉnh sửa, bảo dưỡng.", parts:["亻: người đứng","攸: chỉnh"] },
+  "保": { py:"bǎo", vi:"Bảo vệ / Giữ", story:"亻 (người) + 呆 → che chở, bảo hành.", parts:["亻: người đứng","呆: giữ"] }
+};
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
