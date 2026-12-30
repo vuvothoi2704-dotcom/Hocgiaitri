@@ -1,11 +1,102 @@
-Hocgiaitri — Học Tiếng Trung & Chữ Hán
-Gồm 2 phần tách biệt hoàn toàn để bạn dễ học và chia sẻ trên GitHub Pages.
-Phần 1 • Lộ trình 5 chặng
-Lộ trình học tiếng Trung & Ôn tập 1–3–7–14–30 ngày
-Từ phát âm, nét cơ bản, bộ thủ thiên nhiên đến sơ cấp, trung cấp, thành ngữ. Có ô kẻ đỏ xem viết mẫu và theo dõi tiến độ ôn tập.
-Mở Lộ trình →
-Phần 2 • Tra cứu & Ghép bộ
-Tra cứu chữ bất kỳ, Mẹo nhớ bộ thủ & Tập viết
-Dán 1 chữ Hán bất kỳ để phân tích cách ghép bộ dễ nhớ (như 妈 = 女 + 马), bảng bộ thủ, quy tắc nét và ô ly SVG.
-Mở Tra cứu & Tập viết →
-Repository: vuvothoi2704-dotcom/Hocgiaitri • Giữ cả 3 file cùng thư mục gốc: index.html, lo-trinh-tieng-trung.html, tra-cuu-chu-han.html.
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hocgiaitri — Kho học Tiếng Trung &amp; Chữ Hán</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --jade: #0d7059;
+      --soft-blue: #eff6ff;
+      --soft-jade: #ecfdf5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 18px;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+    header h1 { font-size: 1.55rem; font-weight: 800; }
+    header p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .card.jade:hover { border-color: var(--jade); }
+    .card.blue:hover { border-color: var(--primary); }
+    .tag {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .tag.jade { background: var(--soft-jade); color: var(--jade); border: 1px solid #a7f3d0; }
+    .tag.blue { background: var(--soft-blue); color: var(--primary); border: 1px solid #bfdbfe; }
+    .card h2 { font-size: 1.2rem; }
+    .card p { font-size: 0.92rem; color: var(--muted); flex: 1; }
+    .cta { font-weight: 700; font-size: 0.92rem; }
+    .cta.jade { color: var(--jade); }
+    .cta.blue { color: var(--primary); }
+    footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 22px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Hocgiaitri — Học Tiếng Trung &amp; Chữ Hán</h1>
+      <p>Gồm 2 phần tách biệt hoàn toàn để bạn dễ học và chia sẻ trên GitHub Pages.</p>
+    </header>
+
+    <div class="grid">
+      <a class="card jade" href="./lo-trinh-tieng-trung.html">
+        <span class="tag jade">Phần 1 • Lộ trình 5 chặng</span>
+        <h2>Lộ trình học tiếng Trung &amp; Ôn tập 1–3–7–14–30 ngày</h2>
+        <p>Từ phát âm, nét cơ bản, bộ thủ thiên nhiên đến sơ cấp, trung cấp, thành ngữ. Có ô kẻ đỏ xem viết mẫu và theo dõi tiến độ ôn tập.</p>
+        <span class="cta jade">Mở Lộ trình →</span>
+      </a>
+
+      <a class="card blue" href="./tra-cuu-chu-han.html">
+        <span class="tag blue">Phần 2 • Tra cứu &amp; Ghép bộ</span>
+        <h2>Tra cứu chữ bất kỳ, Mẹo nhớ bộ thủ &amp; Tập viết</h2>
+        <p>Dán 1 chữ Hán bất kỳ để phân tích cách ghép bộ dễ nhớ (như 妈 = 女 + 马), bảng bộ thủ, quy tắc nét và ô ly SVG.</p>
+        <span class="cta blue">Mở Tra cứu &amp; Tập viết →</span>
+      </a>
+    </div>
+
+    <footer>
+      Repository: <code>vuvothoi2704-dotcom/Hocgiaitri</code> • Giữ cả 3 file cùng thư mục gốc: <code>index.html</code>, <code>lo-trinh-tieng-trung.html</code>, <code>tra-cuu-chu-han.html</code>.
+    </footer>
+  </div>
+</body>
+</html>
