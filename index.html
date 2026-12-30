@@ -1,102 +1,338 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hocgiaitri — Kho học Tiếng Trung &amp; Chữ Hán</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Hocgiaitri — Lộ trình &amp; Tra cứu Chữ Hán</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Serif+SC:wght@500&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --jade: #0d7059;
-      --soft-blue: #eff6ff;
-      --soft-jade: #ecfdf5;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      padding: 18px;
-    }
-    .container { max-width: 920px; margin: 0 auto; }
-    header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 24px;
-      margin-bottom: 18px;
-    }
-    header h1 { font-size: 1.55rem; font-weight: 800; }
-    header p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-decoration: none;
-      color: inherit;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .card:hover { transform: translateY(-2px); }
-    .card.jade:hover { border-color: var(--jade); }
-    .card.blue:hover { border-color: var(--primary); }
-    .tag {
-      align-self: flex-start;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .tag.jade { background: var(--soft-jade); color: var(--jade); border: 1px solid #a7f3d0; }
-    .tag.blue { background: var(--soft-blue); color: var(--primary); border: 1px solid #bfdbfe; }
-    .card h2 { font-size: 1.2rem; }
-    .card p { font-size: 0.92rem; color: var(--muted); flex: 1; }
-    .cta { font-weight: 700; font-size: 0.92rem; }
-    .cta.jade { color: var(--jade); }
-    .cta.blue { color: var(--primary); }
-    footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 22px; }
+    :root{--bg:#eef3f1;--card:#fff;--ink:#14231f;--mute:#53645f;--jade:#0d7059;--blue:#2563eb;--on:#fff;--red:#c4383a;--line:#cbd9d4;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a18;--card:#18251f;--ink:#e6efec;--mute:#9db1aa;--jade:#55c7a7;--blue:#60a5fa;--on:#06241c;--red:#ee7274;--line:#2e423b;color-scheme:dark}}
+    *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif}
+    main{max-width:780px;margin:auto;padding:18px 14px 56px}
+    h1{font-size:1.6rem;line-height:1.2;margin:0 0 6px}
+    h2{font-size:1.15rem;margin:24px 0 6px}
+    p{margin:4px 0;color:var(--mute)}
+    .zh{font-family:"Noto Serif SC",serif}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+    .tab-btn{font:700 0.92rem/1.2 "Be Vietnam Pro",system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer}
+    .tab-btn.active{background:var(--jade);border-color:var(--jade);color:var(--on)}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer}
+    button.p{background:var(--jade);border-color:var(--jade);color:var(--on)}
+    button.b{background:var(--blue);border-color:var(--blue);color:#fff}
+    button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--jade)}
+    details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 12px}
+    summary{padding:12px 0;cursor:pointer;font-weight:600}
+    summary small{display:block;font-weight:400;color:var(--mute)}
+    .w{display:grid;grid-template-columns:3.8em 1fr auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+    .w b{font:500 1.7rem "Noto Serif SC",serif}
+    .row{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0 12px}
+    #due{background:var(--card);border:2px solid var(--red);border-radius:10px;padding:12px;margin-top:12px}
+    #due .zh{font-size:2rem;margin:6px 0}
+    #pad{display:block;width:min(100%,300px);aspect-ratio:1;margin:10px auto;background:var(--card);border:2px solid var(--red);touch-action:none}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+    .lookup-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .lookup-input{flex:1 1 220px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:1.1rem}
+    .grid2{display:grid;grid-template-columns:308px 1fr;gap:18px;align-items:start}
+    @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+    .svg-box{position:relative;width:296px;height:296px;margin:0 auto;border:2px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;touch-action:none}
+    .svg-ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 12rem "Noto Serif SC",serif;color:rgba(128,128,128,.22);pointer-events:none}
+    #drawSvg{position:relative;z-index:2;width:100%;height:100%;display:block;touch-action:none}
+    .formula{background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.25);border-radius:10px;padding:12px;margin:10px 0}
+    .rad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+    .rad-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);cursor:pointer;text-align:left}
+    .rad-item:hover{border-color:var(--blue)}
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Hocgiaitri — Học Tiếng Trung &amp; Chữ Hán</h1>
-      <p>Gồm 2 phần tách biệt hoàn toàn để bạn dễ học và chia sẻ trên GitHub Pages.</p>
-    </header>
+  <main>
+    <h1>Hocgiaitri — Lộ trình &amp; Tra cứu Chữ Hán</h1>
+    <p>Một file duy nhất cho cả 2 phần. Khi có bài mới, chỉ cần dán thêm vào <code>EXTRA_LESSONS</code> hoặc <code>EXTRA_HANZI</code> ở cuối script.</p>
 
-    <div class="grid">
-      <a class="card jade" href="./lo-trinh-tieng-trung.html">
-        <span class="tag jade">Phần 1 • Lộ trình 5 chặng</span>
-        <h2>Lộ trình học tiếng Trung &amp; Ôn tập 1–3–7–14–30 ngày</h2>
-        <p>Từ phát âm, nét cơ bản, bộ thủ thiên nhiên đến sơ cấp, trung cấp, thành ngữ. Có ô kẻ đỏ xem viết mẫu và theo dõi tiến độ ôn tập.</p>
-        <span class="cta jade">Mở Lộ trình →</span>
-      </a>
-
-      <a class="card blue" href="./tra-cuu-chu-han.html">
-        <span class="tag blue">Phần 2 • Tra cứu &amp; Ghép bộ</span>
-        <h2>Tra cứu chữ bất kỳ, Mẹo nhớ bộ thủ &amp; Tập viết</h2>
-        <p>Dán 1 chữ Hán bất kỳ để phân tích cách ghép bộ dễ nhớ (như 妈 = 女 + 马), bảng bộ thủ, quy tắc nét và ô ly SVG.</p>
-        <span class="cta blue">Mở Tra cứu &amp; Tập viết →</span>
-      </a>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="roadmap">Phần 1: Lộ trình &amp; Ô kẻ đỏ</button>
+      <button type="button" class="tab-btn" data-tab="lookup">Phần 2: Tra cứu &amp; Ghép bộ</button>
     </div>
 
-    <footer>
-      Repository: <code>vuvothoi2704-dotcom/Hocgiaitri</code> • Giữ cả 3 file cùng thư mục gốc: <code>index.html</code>, <code>lo-trinh-tieng-trung.html</code>, <code>tra-cuu-chu-han.html</code>.
-    </footer>
-  </div>
+    <section id="panel-roadmap" class="tab-panel active">
+      <p>Mỗi ngày 30–45 phút: học một bài, viết mỗi chữ 5–10 lần, rồi ôn đúng hẹn sau 1, 3, 7, 14 và 30 ngày.</p>
+      <div id="due" aria-live="polite"></div>
+
+      <h2>Bảng tập viết (Ô kẻ đỏ)</h2>
+      <p>Bấm “Viết” ở một từ, rồi tô theo chữ mờ. Thứ tự nét: ngang trước sổ, phẩy trước mác, trên trước dưới, trái trước phải, ngoài trước trong, vào nhà rồi mới đóng cửa.</p>
+      <div class="row" id="chips" style="justify-content:center"></div>
+      <p id="info" style="text-align:center"></p>
+      <canvas id="pad" width="600" height="600" aria-label="Ô tập viết chữ Hán"></canvas>
+      <div class="row" style="justify-content:center">
+        <button class="p" id="play">Xem viết mẫu</button>
+        <button id="clr">Xóa nét</button>
+        <button id="ghost">Ẩn / hiện chữ mẫu</button>
+      </div>
+      <p style="text-align:center">Nếu chữ chưa có mẫu: bấm <button id="copy">Sao chép chữ</button> rồi dán vào <a href="https://www.chineseboost.com/tools/chinese-stroke-order/" target="_blank" rel="noopener" style="color:var(--jade)">trang tra thứ tự nét</a>.</p>
+      <div id="map"></div>
+
+      <h2>Cách học mỗi ngày</h2>
+      <p>1. Ôn các bài đến hẹn (10 phút). 2. Học bài mới, nghe và đọc to (10 phút). 3. Viết tay, rồi ẩn chữ mẫu và viết lại theo trí nhớ (15 phút). 4. Đặt 3 câu với từ mới (5 phút).</p>
+      <p><button id="reset">Xóa tiến độ</button></p>
+    </section>
+
+    <section id="panel-lookup" class="tab-panel">
+      <div class="card">
+        <div class="lookup-bar">
+          <input id="charInput" class="lookup-input" type="text" maxlength="8" placeholder="Dán 1 chữ Hán bất kỳ (VD: 妈, 好, 休, 明, 信...)">
+          <button type="button" class="b" id="btnAnalyze">Phân tích &amp; Tập viết</button>
+          <button type="button" id="btnSpeak">🔊 Đọc</button>
+        </div>
+        <div class="row" id="quickChips"></div>
+
+        <div class="grid2">
+          <div>
+            <div class="svg-box">
+              <div class="svg-ghost" id="svgGhost">妈</div>
+              <svg id="drawSvg" viewBox="0 0 296 296" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+            <div class="row" style="justify-content:center">
+              <button type="button" id="undoSvg">Hoàn tác 1 nét</button>
+              <button type="button" id="clrSvg">Xóa ô ly</button>
+              <button type="button" id="toggleSvgGhost">Ẩn/hiện chữ mờ</button>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px">
+              <div class="zh" id="outChar" style="font-size:3.2rem;line-height:1">妈</div>
+              <div>
+                <div id="outPy" style="font-weight:700;color:var(--blue)">mā</div>
+                <div id="outVi" style="font-weight:600">Mẹ</div>
+              </div>
+            </div>
+            <div class="formula">
+              <div style="font-size:.78rem;font-weight:700;color:var(--blue)">CÁCH GHÉP BỘ DỄ NHỚ</div>
+              <div id="outStory" style="margin-top:4px;font-weight:600">女 (bộ ý: phụ nữ) + 马 (bộ âm: mã/ngựa) → mẹ.</div>
+            </div>
+            <div id="outParts" style="font-size:.92rem;color:var(--mute)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px">Bộ thủ nền tảng (bấm để tập viết)</h3>
+        <div class="rad-grid" id="radGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =====================================================================
+       KHU VỰC DÁN NỘI DUNG MỚI SAU NÀY (không cần sửa phần giao diện)
+       - EXTRA_LESSONS: [ ["Tên chặng", "Mô tả", [ ["Tên bài", "Chữ|Pinyin|Nghĩa;..."] ]] ]
+       - EXTRA_HANZI:   { "字": { py:"...", vi:"...", story:"...", parts:["bộ 1","bộ 2"] } }
+       ===================================================================== */
+    const EXTRA_LESSONS = [];
+    const EXTRA_HANZI = {};
+
+    // --- TABS ---
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // --- PHẦN 1: LỘ TRÌNH & Ô KẺ ĐỎ ---
+    const S = [
+      ["Chặng 1: Phát âm và nét chữ","Tuần 1–3. Học thanh mẫu, vận mẫu, 4 thanh điệu và các nét cơ bản.",[
+        ["Bốn thanh điệu","妈|mā|mẹ;麻|má|cây gai;马|mǎ|ngựa;骂|mà|mắng"],
+        ["Nét cơ bản","一|yī|một (nét ngang);十|shí|mười (ngang, sổ);人|rén|người (phẩy, mác);六|liù|sáu (chấm);口|kǒu|miệng (gập)"],
+        ["Số đếm","二|èr|hai;三|sān|ba;四|sì|bốn;五|wǔ|năm;七|qī|bảy;八|bā|tám;九|jiǔ|chín"]
+      ]],
+      ["Chặng 2: Bộ thủ và chào hỏi","Tháng 1–2. Nhận ra bộ thủ giúp đoán nghĩa và nhớ chữ.",[
+        ["Bộ thủ thiên nhiên","日|rì|mặt trời;月|yuè|mặt trăng;水|shuǐ|nước;火|huǒ|lửa;木|mù|cây;山|shān|núi"],
+        ["Chào hỏi","你好|nǐ hǎo|xin chào;谢谢|xièxie|cảm ơn;再见|zàijiàn|tạm biệt;对不起|duìbuqǐ|xin lỗi"],
+        ["Gia đình, bản thân","我|wǒ|tôi;爸爸|bàba|bố;妈妈|māma|mẹ;朋友|péngyou|bạn bè;名字|míngzi|tên"]
+      ]],
+      ["Chặng 3: Sơ cấp (khoảng HSK 1–2)","Tháng 3–6. Câu đơn với 是, 有, 在, 吗, 了.",[
+        ["Thời gian","今天|jīntiān|hôm nay;明天|míngtiān|ngày mai;昨天|zuótiān|hôm qua;现在|xiànzài|bây giờ"],
+        ["Sinh hoạt","吃饭|chīfàn|ăn cơm;喝水|hē shuǐ|uống nước;学习|xuéxí|học;工作|gōngzuò|làm việc"],
+        ["Mua sắm","多少|duōshao|bao nhiêu;钱|qián|tiền;买|mǎi|mua;卖|mài|bán;贵|guì|đắt;便宜|piányi|rẻ"]
+      ]],
+      ["Chặng 4: Trung cấp (khoảng HSK 3–4)","Tháng 7–14. Câu 把, 被, bổ ngữ; đọc đoạn ngắn, viết nhật ký.",[
+        ["Liên từ","因为|yīnwèi|bởi vì;所以|suǒyǐ|cho nên;虽然|suīrán|tuy;但是|dànshì|nhưng;如果|rúguǒ|nếu"],
+        ["Đời sống","环境|huánjìng|môi trường;健康|jiànkāng|sức khỏe;经验|jīngyàn|kinh nghiệm;习惯|xíguàn|thói quen"]
+      ]],
+      ["Chặng 5: Nâng cao (HSK 5 trở lên)","Từ tháng 15. Đọc báo, xem phim không phụ đề, viết bài luận.",[
+        ["Văn viết","趋势|qūshì|xu thế;影响|yǐngxiǎng|ảnh hưởng;措施|cuòshī|biện pháp;发展|fāzhǎn|phát triển"],
+        ["Thành ngữ","一举两得|yì jǔ liǎng dé|một công đôi việc;入乡随俗|rù xiāng suí sú|nhập gia tùy tục;半途而废|bàn tú ér fèi|bỏ dở giữa chừng"]
+      ]],
+      ...EXTRA_LESSONS
+    ];
+    const GAP=[1,3,7,14,30],KEY="zh-roadmap",$=id=>document.getElementById(id);
+    const L=S.flatMap(s=>s[2]);
+    let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+    const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+    const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
+    const date=n=>new Date(n*864e5).toLocaleDateString("vi-VN",{timeZone:"UTC"});
+    const words=l=>l[1].split(";").map(x=>x.split("|"));
+    let shown={};
+    const status=n=>{const r=st[n];return !r?"Chưa học":r.step>=GAP.length?"Đã thuộc":"Ôn ngày "+date(r.due)};
+    function row(w){return `<div class="w"><b lang="zh">${w[0]}</b><span>${w[1]}<br>${w[2]}</span><span><button data-say="${w[0]}" aria-label="Nghe ${w[1]}">🔊</button> <button data-write="${w[0]}">Viết</button></span></div>`}
+    function draw(){
+      const open=[...document.querySelectorAll("details[open]")].map(d=>d.dataset.n);
+      $("map").innerHTML=S.map(s=>`<h2>${s[0]}</h2><p>${s[1]}</p>`+s[2].map(l=>{const n=l[0];return `<details data-n="${n}" ${open.includes(n)?"open":""}><summary>${n}<small>${status(n)}</small></summary>${words(l).map(row).join("")}<div class="row">${st[n]?"":`<button class="p" data-learn="${n}">Đã học bài này</button>`}</div></details>`}).join("")).join("");
+      const due=L.filter(l=>st[l[0]]&&st[l[0]].step<GAP.length&&st[l[0]].due<=today());
+      const done=L.filter(l=>st[l[0]]).length;
+      let h=`<strong>Ôn hôm nay: ${due.length} bài</strong><p>Đã học ${done}/${L.length} bài.</p>`;
+      if(due.length){const n=due[0][0];h+=`<p>${n}: đọc và nhớ nghĩa trước khi xem đáp án.</p>`+words(due[0]).map(w=>shown[n]?row(w):`<div class="zh" lang="zh">${w[0]}</div>`).join("")+`<div class="row">`+(shown[n]?`<button class="p" data-ok="${n}">Tôi nhớ</button><button data-no="${n}">Tôi quên</button>`:`<button class="p" data-show="${n}">Xem đáp án</button>`)+`</div>`}
+      else h+=`<p>${done?"Không còn bài đến hẹn. Bạn có thể học bài mới.":"Mở bài đầu tiên bên dưới, học xong thì bấm “Đã học bài này”."}</p>`;
+      $("due").innerHTML=h;
+    }
+    const ST={"一":"12,50 88,50","二":"25,30 75,30;12,75 88,75","三":"22,22 78,22;27,50 73,50;12,80 88,80","十":"12,45 88,45;50,10 50,92","人":"52,14 45,45 32,68 12,86;49,42 66,68 90,86","八":"36,28 30,55 12,82;58,20 68,52 90,82","口":"24,28 28,78;24,28 76,28 72,78;28,72 72,72","日":"28,14 28,86;28,14 72,14 72,86;28,49 72,49;28,80 72,80","月":"32,14 31,55 16,88;32,14 72,14 72,84 62,80;32,37 72,37;31,59 72,59","山":"50,12 50,78;18,40 18,80 82,80;82,36 82,88","木":"14,34 86,34;50,10 50,92;48,36 35,58 12,76;52,36 66,58 88,76","水":"50,8 50,88 38,80;14,36 38,34 30,58 12,76;80,22 68,36 55,45;54,43 68,64 90,80","火":"22,35 28,48 18,58;78,28 72,42 62,52;50,10 49,48 36,70 14,88;50,50 66,72 88,88","四":"16,22 20,84;16,22 84,22 80,84;42,24 40,48 28,64;58,24 58,54 62,60 76,60;20,78 80,78","五":"20,18 80,18;50,18 38,84;26,50 70,50 68,84;10,84 90,84","六":"48,8 58,24;12,36 88,36;38,52 30,70 16,88;62,52 74,68 86,86","七":"14,52 86,36;38,12 38,76 46,84 80,84 82,68","九":"40,12 38,50 28,72 12,88;16,36 66,34 62,68 66,82 86,82 88,66"};
+    let step=null,raf=0;
+    const lines=c=>ST[c].split(";").map(s=>s.split(" ").map(p=>p.split(",").map(v=>v*6)));
+    function upto(pts,f){
+      const len=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]));let left=f*len.reduce((a,b)=>a+b,0);
+      x.beginPath();x.moveTo(...pts[0]);
+      for(let i=0;i<len.length&&left>0;i++){const k=Math.min(1,left/len[i]),a=pts[i],b=pts[i+1];x.lineTo(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k);left-=len[i]}
+      x.stroke();
+    }
+    function model(cs){
+      const L2=lines(ch);x.lineCap=x.lineJoin="round";x.lineWidth=34;x.strokeStyle=cs.color;x.globalAlpha=.16;L2.forEach(p=>upto(p,1));x.globalAlpha=1;
+      if(step===null)return;
+      x.strokeStyle=cs.borderTopColor;L2.forEach((p,i)=>{if(step>i)upto(p,Math.min(1,step-i))});
+      x.font="600 26px system-ui";x.textAlign="center";x.textBaseline="middle";
+      L2.forEach((p,i)=>{if(step>i){x.fillStyle=cs.borderTopColor;x.beginPath();x.arc(...p[0],19,0,7);x.fill();x.fillStyle=cs.backgroundColor;x.fillText(i+1,p[0][0],p[0][1])}});
+    }
+    function stop(){cancelAnimationFrame(raf);step=null}
+    const full={};
+    function ready(c1,msg){
+      const has=!!ST[c1];$("play").disabled=!has;$("play").style.opacity=has?1:.45;
+      $("info").textContent=has?c1+": "+lines(c1).length+" nét. Số đỏ là điểm đặt bút."+(msg||""):msg;paint();
+    }
+    async function pick(c1){
+      stop();ch=c1;strokes=[];show=true;
+      if(full[c1])return ready(c1);
+      ready(c1,ST[c1]?" Đang tải nét chuẩn…":c1+": đang tải nét chữ…");
+      try{
+        const r=await fetch("https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/"+encodeURIComponent(c1)+".json");
+        if(!r.ok)throw 0;
+        const d=await r.json();
+        ST[c1]=d.medians.map(m=>m.map(([a,b])=>(a/10.24).toFixed(1)+","+((900-b)/10.24).toFixed(1)).join(" ")).join(";");
+        full[c1]=1;if(ch===c1){stop();ready(c1)}
+      }catch(e){if(ch===c1)ready(c1,ST[c1]?" (Mẫu đơn giản.)":c1+": bản xem này không tải được nét chữ.")}
+    }
+    function setWord(w){$("chips").innerHTML=[...w].map(k=>`<button class="zh" data-pick="${k}">${k}</button>`).join("");pick(w[0])}
+    $("play").onclick=()=>{stop();strokes=[];show=true;const n=lines(ch).length;let t0;
+      const tick=t=>{t0??=t;step=Math.min(n,(t-t0)/900);paint();if(step<n)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
+    $("copy").onclick=e=>{const ok=()=>e.target.textContent="Đã chép "+ch,no=()=>e.target.textContent="Hãy chép tay: "+ch;
+      navigator.clipboard?navigator.clipboard.writeText(ch).then(ok,no):no()};
+    const c=$("pad"),x=c.getContext("2d");let ch="十",show=true,strokes=[],cur=null;
+    function paint(){
+      const cs=getComputedStyle(c);x.clearRect(0,0,600,600);
+      x.strokeStyle=cs.borderTopColor;x.lineWidth=1.5;x.setLineDash([10,10]);x.beginPath();
+      [[0,0,600,600],[600,0,0,600],[300,0,300,600],[0,300,600,300]].forEach(a=>{x.moveTo(a[0],a[1]);x.lineTo(a[2],a[3])});x.stroke();x.setLineDash([]);
+      if(show&&ST[ch])model(cs);
+      else if(show){const size=Math.min(440,560/ch.length);x.fillStyle=cs.color;x.globalAlpha=.18;x.font=`500 ${size}px "Noto Serif SC",serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(ch,300,310);x.globalAlpha=1}
+      x.strokeStyle=cs.color;x.lineWidth=14;x.lineCap=x.lineJoin="round";
+      strokes.forEach(s=>{x.beginPath();x.moveTo(...s[0]);s.forEach(p=>x.lineTo(...p));x.stroke()});
+    }
+    const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left-2)*600/c.clientWidth,(e.clientY-r.top-2)*600/c.clientHeight]};
+    c.onpointerdown=e=>{stop();paint();c.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur)};
+    c.onpointermove=e=>{if(cur){cur.push(pt(e));paint()}};
+    c.onpointerup=c.onpointercancel=()=>cur=null;
+    $("clr").onclick=()=>{strokes=[];paint()};
+    $("ghost").onclick=()=>{show=!show;paint()};
+    let armed=false;
+    $("reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Bấm lần nữa để xóa";return}armed=false;e.target.textContent="Xóa tiến độ";st={};shown={};save();draw()};
+    document.addEventListener("click",e=>{
+      const d=e.target.closest("button")?.dataset;if(!d)return;
+      if(d.say&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(d.say);u.lang="zh-CN";u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
+      if(d.pick){$("copy").textContent="Sao chép chữ";pick(d.pick)}
+      if(d.write){setWord(d.write);c.scrollIntoView({block:"center"})}
+      if(d.show){shown[d.show]=1;draw()}
+      const n=d.learn||d.ok||d.no;
+      if(n){const step=d.ok?st[n].step+1:0;st[n]={step,due:today()+(GAP[step]||0)};delete shown[n];save();draw()}
+    });
+    draw();setWord("十");document.fonts?.load('500 100px "Noto Serif SC"',"永").then(paint,()=>{});
+    matchMedia("(prefers-color-scheme:dark)").addEventListener("change",paint);
+    new MutationObserver(paint).observe(document.documentElement,{attributes:true});
+    document.addEventListener("visibilitychange",draw);
+
+    // --- PHẦN 2: TRA CỨU & GHÉP BỘ ---
+    const HANZI_DB = Object.assign({
+      "妈": { py:"mā", vi:"Mẹ", story:"女 (bộ ý: phụ nữ) + 马 (bộ âm: mã/ngựa) → mẹ.", parts:["女: phụ nữ","马: mã (ngựa)"] },
+      "好": { py:"hǎo", vi:"Tốt / Đẹp / Khỏe", story:"女 (phụ nữ) + 子 (con) → có mẹ có con là tốt lành.", parts:["女: phụ nữ","子: con cái"] },
+      "休": { py:"xiū", vi:"Nghỉ ngơi", story:"亻 (người) + 木 (cây) → người tựa gốc cây nghỉ ngơi.", parts:["亻: người đứng","木: cây cối"] },
+      "明": { py:"míng", vi:"Sáng / Rõ ràng", story:"日 (mặt trời) + 月 (mặt trăng) → cả hai cùng sáng.", parts:["日: mặt trời","月: mặt trăng"] },
+      "信": { py:"xìn", vi:"Tin tưởng", story:"亻 (người) + 言 (lời nói) → lời nói đáng tin.", parts:["亻: người đứng","言: lời nói"] }
+    }, EXTRA_HANZI);
+
+    const RADICALS = [
+      ["亻","Nhân đứng","你"],["女","Nữ","妈"],["讠","Ngôn","请"],["口","Khẩu","问"],
+      ["日","Nhật","明"],["木","Mộc","休"],["宀","Miên","家"],["氵","Thủy","水"]
+    ];
+    let curHanzi = "妈", svgGhostOn = true;
+    const svgEl = $("drawSvg"), NS = "http://www.w3.org/2000/svg";
+    let svgCur = null, svgDraw = false;
+
+    function analyzeHanzi(raw){
+      const ch = [...(raw||"").trim()][0] || "妈";
+      curHanzi = ch;
+      svgEl.innerHTML = "";
+      $("svgGhost").textContent = ch;
+      $("outChar").textContent = ch;
+      const item = HANZI_DB[ch];
+      if(item){
+        $("outPy").textContent = item.py;
+        $("outVi").textContent = item.vi;
+        $("outStory").textContent = item.story;
+        $("outParts").innerHTML = item.parts.map(p=>`<div>• ${p}</div>`).join("");
+      }else{
+        $("outPy").textContent = "Chưa có trong từ điển offline";
+        $("outVi").textContent = "Tự ghép bộ & tô theo chữ mờ";
+        $("outStory").textContent = `Tách "${ch}" thành bộ trái/phải hoặc trên/dưới rồi đặt 1 câu chuyện ngắn.`;
+        $("outParts").innerHTML = "";
+      }
+    }
+
+    $("quickChips").innerHTML = ["妈","好","休","明","信"].map(k=>`<button type="button" class="zh" data-q="${k}">${k}</button>`).join("");
+    $("quickChips").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.q;if(k){$("charInput").value=k;analyzeHanzi(k)}});
+    $("btnAnalyze").addEventListener("click",()=>analyzeHanzi($("charInput").value));
+    $("charInput").addEventListener("keydown",e=>{if(e.key==="Enter")analyzeHanzi(e.target.value)});
+    $("btnSpeak").addEventListener("click",()=>{
+      if(!window.speechSynthesis)return;
+      const u=new SpeechSynthesisUtterance(curHanzi);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);
+    });
+
+    $("radGrid").innerHTML = RADICALS.map(r=>`<button type="button" class="rad-item" data-rad="${r[2]}"><div class="zh" style="font-size:1.5rem;color:var(--blue)">${r[0]}</div><b>${r[1]}</b><div style="font-size:.82rem;color:var(--mute)">Mẫu: ${r[2]}</div></button>`).join("");
+    $("radGrid").addEventListener("click",e=>{const ex=e.target.closest("button")?.dataset.rad;if(ex){$("charInput").value=ex;analyzeHanzi(ex)}});
+
+    const svgPt = e => {
+      const r = svgEl.getBoundingClientRect();
+      const t = (e.touches && e.touches.length) ? e.touches[0] : e;
+      return (((t.clientX - r.left)/r.width)*296).toFixed(1)+","+(((t.clientY - r.top)/r.height)*296).toFixed(1);
+    };
+    const svgStart = e => {
+      e.preventDefault();svgDraw=true;
+      svgCur=document.createElementNS(NS,"polyline");
+      svgCur.setAttribute("fill","none");svgCur.setAttribute("stroke","currentColor");
+      svgCur.setAttribute("stroke-width","10");svgCur.setAttribute("stroke-linecap","round");svgCur.setAttribute("stroke-linejoin","round");
+      svgCur.setAttribute("points",svgPt(e));svgEl.appendChild(svgCur);
+    };
+    const svgMove = e => {if(!svgDraw||!svgCur)return;e.preventDefault();svgCur.setAttribute("points",svgCur.getAttribute("points")+" "+svgPt(e));};
+    const svgEnd = () => {svgDraw=false;svgCur=null;};
+    svgEl.addEventListener("touchstart",svgStart,{passive:false});
+    svgEl.addEventListener("touchmove",svgMove,{passive:false});
+    svgEl.addEventListener("touchend",svgEnd);
+    svgEl.addEventListener("mousedown",svgStart);
+    window.addEventListener("mousemove",svgMove);
+    window.addEventListener("mouseup",svgEnd);
+    $("undoSvg").addEventListener("click",()=>{if(svgEl.lastChild)svgEl.removeChild(svgEl.lastChild)});
+    $("clrSvg").addEventListener("click",()=>{svgEl.innerHTML=""});
+    $("toggleSvgGhost").addEventListener("click",()=>{svgGhostOn=!svgGhostOn;$("svgGhost").style.display=svgGhostOn?"flex":"none"});
+    analyzeHanzi("妈");
+  </script>
 </body>
 </html>
