@@ -1,48 +1,527 @@
-const exportBackup = () => {
-  const pack = {
-    v: 1,
-    p: Object.entries(S.p || {}).map(([h, x]) => [h, x.l || 0, x.d || 0]),
-    e: S.extra || [],
-    d: S.days || [],
-    s: S.start || 0,
-    n: S.n || 10,
-    pr: [S.print?.cols ?? 7, S.print?.ghosts ?? 2]
-  };
-  if (S.m && Object.keys(S.m).length) pack.m = S.m;
-  return 'ZH1:' + JSON.stringify(pack);
-};
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mỗi ngày một chút tiếng Trung</title>
+<meta name="claude:search" content="Web học viết chữ Hán cho người Việt với bài học hằng ngày, ôn tập ngắt quãng, nghe phát âm, xem viết mẫu từng nét và luyện viết trên ô chữ. Có thể nhập thêm từ vựng và theo dõi mục tiêu 3000 từ.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f3f6f4;--card:#fff;--ink:#17231f;--mute:#5d6d67;--red:#b3261e;--jade:#1f6f5c;--line:#d3ddd8;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101a17;--card:#18251f;--ink:#e8efec;--mute:#9db0a8;--red:#ff7a6e;--jade:#63c2a6;--line:#2c3e36}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a17;--card:#18251f;--ink:#e8efec;--mute:#9db0a8;--red:#ff7a6e;--jade:#63c2a6;--line:#2c3e36}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:16px;text-align:center}
+h1{font-size:1.3rem;margin:4px 0}p{margin:8px 0}
+.m{color:var(--mute);font-size:.9rem}
+.hz{font:3.6rem/1.3 "Kaiti SC",KaiTi,STKaiti,serif}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+button,input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+button{cursor:pointer;margin:4px}
+button.p{background:var(--jade);border-color:var(--jade);color:var(--card)}
+.o{display:block;width:100%;margin:6px 0}
+textarea{width:100%}
+progress{width:100%;accent-color:var(--red)}
+canvas{width:min(100%,300px);aspect-ratio:1;background:var(--card);border:2px solid var(--red);touch-action:none}
+.ok{color:var(--jade)}.no{color:var(--red)}
+.row-opt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row-opt label{font-size:.9rem;color:var(--mute);display:inline-flex;gap:6px;align-items:center}
 
-const importBackup = raw => {
-  const txt = String(raw || '').trim();
-  if (txt.startsWith('ZH1:')) {
-    const x = JSON.parse(txt.slice(4));
-    if (!x || x.v !== 1 || !Array.isArray(x.p) || !Array.isArray(x.e) || !Array.isArray(x.d)) {
-      throw new Error('bad');
-    }
-    const p = {};
-    for (const row of x.p) {
-      if (Array.isArray(row) && row[0]) p[row[0]] = { l: +row[1] || 0, d: +row[2] || 0 };
-    }
-    const hsk = S.hsk;
-    S = {
-      p,
-      extra: x.e,
-      days: x.d,
-      start: +x.s || 0,
-      n: +x.n || 10,
-      print: {
-        cols: +(x.pr?.[0] ?? 7),
-        ghosts: +(x.pr?.[1] ?? 2),
-        title: S.print?.title || 'Phiếu tập viết hôm nay'
-      }
-    };
-    if (x.m && typeof x.m === 'object') S.m = x.m;
-    if (hsk) S.hsk = hsk;
+#print-sheet{display:none}
+@media print{
+  @page{size:A4 portrait;margin:6.5mm}
+  body{background:#fff!important;color:#000!important;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main,body>p{display:none!important}
+  #print-sheet{display:block!important;width:100%}
+  .ps-head{display:flex;justify-content:space-between;align-items:baseline;font-size:10pt;margin-bottom:2.5mm;border-bottom:1.2pt solid #000;padding-bottom:1.5mm}
+  .ps-grid{border-top:1pt solid #000}
+  .ps-row{display:grid;grid-template-columns:34mm repeat(var(--cols,7),1fr);align-items:stretch;border-bottom:1pt solid #666;break-inside:avoid;page-break-inside:avoid}
+  .ps-meta{padding:1mm 2mm 1mm 0;text-align:left;line-height:1.18;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+  .ps-hz{font:13pt "Kaiti SC",KaiTi,STKaiti,serif;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps-py{font-size:7.6pt;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps-vi{font-size:7.2pt;color:#000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ps-cell{position:relative;border-left:1pt solid #666;display:flex;align-items:center;justify-content:center;background:
+    linear-gradient(45deg,transparent 49.4%,#e0e0e0 49.7%,#e0e0e0 50.3%,transparent 50.6%),
+    linear-gradient(-45deg,transparent 49.4%,#e0e0e0 49.7%,#e0e0e0 50.3%,transparent 50.6%),
+    linear-gradient(to right,transparent 49.5%,#c8c8c8 50%,transparent 50.5%),
+    linear-gradient(to bottom,transparent 49.5%,#c8c8c8 50%,transparent 50.5%)}
+  .ps-cell:last-child{border-right:1pt solid #666}
+  .ps-ghost{font-family:"Kaiti SC",KaiTi,STKaiti,serif;color:rgba(0,0,0,.18);user-select:none;line-height:1;letter-spacing:.04em}
+  .ps-foot{margin-top:2mm;font-size:7.8pt;color:#444;display:flex;justify-content:space-between}
+}
+</style>
+<main id="app"></main>
+<div id="print-sheet" aria-hidden="true"></div>
+<p style="text-align:center;font-size:.75rem;opacity:.7">Từ vựng: complete-hsk-vocabulary (MIT). Nghĩa Việt: CVDICT của Phong Phan (CC BY-SA 4.0).</p>
+<script>
+const RAW=`你|nǐ|bạn|你好！
+好|hǎo|tốt, khỏe|我很好。
+我|wǒ|tôi|我是学生。
+是|shì|là|他是老师。
+不|bù|không|我不忙。
+很|hěn|rất|今天很热。
+他|tā|anh ấy|他很高。
+她|tā|cô ấy|她很忙。
+们|men|(số nhiều)|我们走吧。
+吗|ma|(câu hỏi)|你好吗？
+谢谢|xièxie|cảm ơn|谢谢你！
+再见|zàijiàn|tạm biệt|老师再见！
+请|qǐng|mời, xin|请坐。
+对不起|duìbuqǐ|xin lỗi|对不起，我来晚了。
+叫|jiào|tên là, gọi|我叫小明。
+什么|shénme|cái gì|你叫什么名字？
+名字|míngzi|tên|你的名字很好听。
+老师|lǎoshī|thầy cô|老师好！
+学生|xuésheng|học sinh|我是学生。
+人|rén|người|我是越南人。
+一|yī|một|一个人。
+二|èr|hai|二月很冷。
+三|sān|ba|我家有三口人。
+四|sì|bốn|现在四点。
+五|wǔ|năm|五本书。
+六|liù|sáu|今天六号。
+七|qī|bảy|一个星期有七天。
+八|bā|tám|八点上课。
+九|jiǔ|chín|九月开学。
+十|shí|mười|十块钱。
+家|jiā|nhà|我回家。
+爸爸|bàba|bố|爸爸在工作。
+妈妈|māma|mẹ|妈妈做饭。
+有|yǒu|có|我有一本书。
+没|méi|không có|我没有钱。
+个|gè|cái (lượng từ)|三个苹果。
+吃|chī|ăn|你吃饭了吗？
+喝|hē|uống|我喝水。
+水|shuǐ|nước|请喝水。
+茶|chá|trà|中国茶很好喝。
+饭|fàn|cơm|米饭很香。
+去|qù|đi|我去学校。
+来|lái|đến|你来我家吧。
+看|kàn|xem, nhìn|我看书。
+听|tīng|nghe|我听音乐。
+说|shuō|nói|你会说汉语吗？
+读|dú|đọc|请读课文。
+写|xiě|viết|我写汉字。
+书|shū|sách|这是我的书。
+大|dà|to, lớn|北京很大。
+小|xiǎo|nhỏ|这个房间很小。
+今天|jīntiān|hôm nay|今天天气很好。
+明天|míngtiān|ngày mai|明天见！
+昨天|zuótiān|hôm qua|昨天下雨了。
+学习|xuéxí|học tập|我学习汉语。
+汉语|Hànyǔ|tiếng Trung|汉语很有意思。
+喜欢|xǐhuan|thích|我喜欢喝茶。
+钱|qián|tiền|多少钱？
+买|mǎi|mua|我想买水果。
+想|xiǎng|muốn, nhớ|我想你。
+哥哥|gēge|anh trai
+姐姐|jiějie|chị gái
+弟弟|dìdi|em trai
+妹妹|mèimei|em gái
+儿子|érzi|con trai
+女儿|nǚér|con gái
+朋友|péngyou|bạn bè
+先生|xiānsheng|ông, ngài
+小姐|xiǎojiě|cô
+医生|yīshēng|bác sĩ
+同学|tóngxué|bạn học
+我们|wǒmen|chúng tôi
+你们|nǐmen|các bạn
+他们|tāmen|họ
+这|zhè|đây, này
+那|nà|kia, đó
+哪|nǎ|nào
+谁|shéi|ai
+哪儿|nǎr|ở đâu
+多少|duōshao|bao nhiêu
+几|jǐ|mấy
+怎么|zěnme|thế nào
+怎么样|zěnmeyàng|ra sao
+为什么|wèishénme|tại sao
+零|líng|số không
+百|bǎi|trăm
+千|qiān|nghìn
+万|wàn|vạn
+两|liǎng|hai (đếm)
+半|bàn|một nửa
+第一|dìyī|thứ nhất
+岁|suì|tuổi
+本|běn|quyển
+块|kuài|đồng, miếng
+年|nián|năm
+月|yuè|tháng
+日|rì|ngày
+号|hào|số, ngày
+星期|xīngqī|tuần
+点|diǎn|giờ, chấm
+分钟|fēnzhōng|phút
+现在|xiànzài|bây giờ
+时候|shíhou|lúc
+上午|shàngwǔ|buổi sáng
+中午|zhōngwǔ|buổi trưa
+下午|xiàwǔ|buổi chiều
+晚上|wǎnshang|buổi tối
+早上|zǎoshang|sáng sớm
+去年|qùnián|năm ngoái
+中国|Zhōngguó|Trung Quốc
+越南|Yuènán|Việt Nam
+北京|Běijīng|Bắc Kinh
+学校|xuéxiào|trường học
+饭店|fàndiàn|nhà hàng
+商店|shāngdiàn|cửa hàng
+医院|yīyuàn|bệnh viện
+公司|gōngsī|công ty
+房间|fángjiān|phòng
+上|shàng|trên
+下|xià|dưới
+前面|qiánmiàn|phía trước
+后面|hòumiàn|phía sau
+里|lǐ|trong
+外|wài|ngoài
+左边|zuǒbian|bên trái
+右边|yòubian|bên phải
+桌子|zhuōzi|cái bàn
+椅子|yǐzi|cái ghế
+电脑|diànnǎo|máy tính
+电视|diànshì|ti vi
+电影|diànyǐng|phim
+手机|shǒujī|điện thoại di động
+衣服|yīfu|quần áo
+东西|dōngxi|đồ vật
+天气|tiānqì|thời tiết
+菜|cài|món ăn, rau
+米饭|mǐfàn|cơm
+面条|miàntiáo|mì
+水果|shuǐguǒ|hoa quả
+苹果|píngguǒ|táo
+牛奶|niúnǎi|sữa bò
+鸡蛋|jīdàn|trứng gà
+鱼|yú|cá
+肉|ròu|thịt
+杯子|bēizi|cái cốc
+狗|gǒu|con chó
+猫|māo|con mèo
+飞机|fēijī|máy bay
+出租车|chūzūchē|xe taxi
+火车|huǒchē|tàu hỏa
+汽车|qìchē|ô tô
+做|zuò|làm
+坐|zuò|ngồi
+住|zhù|ở
+回|huí|về
+开|kāi|mở, lái
+打电话|dǎdiànhuà|gọi điện
+睡觉|shuìjiào|đi ngủ
+起床|qǐchuáng|thức dậy
+工作|gōngzuò|làm việc
+认识|rènshi|quen biết
+知道|zhīdào|biết
+会|huì|biết làm, sẽ
+能|néng|có thể
+可以|kěyǐ|được phép
+要|yào|muốn, cần
+爱|ài|yêu
+看见|kànjiàn|nhìn thấy
+下雨|xiàyǔ|mưa
+走|zǒu|đi bộ
+跑|pǎo|chạy
+问|wèn|hỏi
+给|gěi|cho
+找|zhǎo|tìm
+等|děng|đợi
+帮助|bāngzhù|giúp đỡ
+开始|kāishǐ|bắt đầu
+休息|xiūxi|nghỉ ngơi
+运动|yùndòng|vận động
+唱歌|chànggē|hát
+跳舞|tiàowǔ|nhảy múa
+热|rè|nóng
+冷|lěng|lạnh
+多|duō|nhiều
+少|shǎo|ít
+高兴|gāoxìng|vui
+漂亮|piàoliang|xinh đẹp
+忙|máng|bận
+累|lèi|mệt
+贵|guì|đắt
+便宜|piányi|rẻ
+快|kuài|nhanh
+慢|màn|chậm
+远|yuǎn|xa
+近|jìn|gần
+新|xīn|mới
+旧|jiù|cũ
+高|gāo|cao
+都|dōu|đều
+也|yě|cũng
+和|hé|và
+在|zài|ở, đang
+的|de|của
+了|le|rồi
+呢|ne|còn… thì sao
+太|tài|quá
+真|zhēn|thật
+最|zuì|nhất`;
+
+const KEY='zh3000',$=document.getElementById('app'),DAY=864e5;
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/DAY);
+let S={p:{},extra:[],n:10,days:[],print:{cols:7,ghosts:2,title:'Phiếu tập viết hôm nay'}};
+try{
+  const saved=JSON.parse(localStorage.getItem(KEY))||{};
+  Object.assign(S,saved);
+  S.print=Object.assign({cols:7,ghosts:2,title:'Phiếu tập viết hôm nay'},saved.print||{});
+}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const words=()=>{
+  const parse=l=>{const[h,y,v,x]=l.split('|');return{h,y,v,x:x||h}},base=RAW.split('\n').map(parse),ex=new Map(base.map(w=>[w.h,w]));
+  const main=(S.hsk||[]).map(parse).map(w=>ex.has(w.h)?ex.get(w.h):w),seen=new Set(main.map(w=>w.h));
+  return main.concat(base.concat(S.extra.map(parse)).filter(w=>!seen.has(w.h)));
+};
+const HSK_URL='https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/main/complete.min.json';
+const VI_URL='https://raw.githubusercontent.com/ph0ngp/CVDICT/main/CVDICT.u8';
+function buildList(hsk,dictText){
+  const vi=new Map();
+  for(const line of dictText.split('\n')){const m=line.match(/^\S+ (\S+) \[([^\]]*)\] \/(.*)\/\s*$/);if(m){if(!vi.has(m[1]))vi.set(m[1],[]);vi.get(m[1]).push({n:m[2],v:m[3]})}}
+  const lv=e=>{const n=(e.l||[]).filter(x=>x[0]==='n').map(x=>+x.slice(1));return n.length?Math.min(...n):99};
+  const out=[];
+  for(const e of hsk.filter(e=>lv(e)<99).sort((a,b)=>lv(a)-lv(b)||a.q-b.q)){
+    const f=e.f.find(f=>f.i.y[0]===f.i.y[0].toLowerCase())||e.f[0],c=vi.get(e.s);if(!c)continue;
+    const hit=c.find(x=>x.n===f.i.n)||c.find(x=>x.n.toLowerCase()===String(f.i.n).toLowerCase())||c[0];
+    out.push([e.s,f.i.y,hit.v.split('/').slice(0,3).join('; ').replace(/\|/g,' ')].join('|'));
+    if(out.length>=3000)break;
+  }
+  return out;
+}
+async function fetchHSK(){
+  alert_('Đang tải dữ liệu, có thể mất vài phút. Đừng đóng trang.');
+  try{
+    const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('Lỗi '+r.status);return r};
+    const [a,b]=await Promise.all([get(HSK_URL).then(r=>r.json()),get(VI_URL).then(r=>r.text())]);
+    const L=buildList(a,b);if(L.length<2000)throw new Error('Dữ liệu không đúng định dạng');
+    const old=S.hsk,st=S.start;S.hsk=L;S.start=0;
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){S.hsk=old;S.start=st;throw new Error('Trình duyệt không đủ chỗ lưu')}
+    home();alert_(`Đã tải ${L.length} từ.`);
+  }catch(e){home();alert_('Chưa tải được: '+esc(e.message)+'. Hãy mở app trên web của bạn.')}
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function say(t,r=.8){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=r;speechSynthesis.speak(u)}
+function view(html,acts={}){$.innerHTML=html;$.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>acts[b.dataset.a](b))}
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+
+const exportBackup=()=>{
+  const pack={
+    v:1,
+    p:Object.entries(S.p||{}).map(([h,x])=>[h,x.l||0,x.d||0]),
+    e:S.extra||[],
+    d:S.days||[],
+    s:S.start||0,
+    n:S.n||10,
+    pr:[S.print?.cols??7,S.print?.ghosts??2]
+  };
+  if(S.m&&Object.keys(S.m).length)pack.m=S.m;
+  return 'ZH1:'+JSON.stringify(pack);
+};
+const importBackup=raw=>{
+  const txt=String(raw||'').trim();
+  if(txt.startsWith('ZH1:')){
+    const x=JSON.parse(txt.slice(4));
+    if(!x||x.v!==1||!Array.isArray(x.p)||!Array.isArray(x.e)||!Array.isArray(x.d))throw new Error('bad');
+    const p={};
+    for(const row of x.p){if(Array.isArray(row)&&row[0])p[row[0]]={l:+row[1]||0,d:+row[2]||0}}
+    const hsk=S.hsk;
+    S={p,extra:x.e,days:x.d,start:+x.s||0,n:+x.n||10,print:{cols:+(x.pr?.[0]??7),ghosts:+(x.pr?.[1]??2),title:S.print?.title||'Phiếu tập viết hôm nay'}};
+    if(x.m&&typeof x.m==='object')S.m=x.m;
+    if(hsk)S.hsk=hsk;
     return;
   }
-  const d = JSON.parse(txt);
-  if (!d.p || !Array.isArray(d.extra) || !Array.isArray(d.days)) throw new Error('bad');
-  const hsk = S.hsk;
-  S = d;
-  if (hsk && !S.hsk) S.hsk = hsk;
+  const d=JSON.parse(txt);
+  if(!d.p||!Array.isArray(d.extra)||!Array.isArray(d.days))throw new Error('bad');
+  const hsk=S.hsk;
+  S=d;
+  if(hsk&&!S.hsk)S.hsk=hsk;
 };
+
+function getTodayWords(){
+  const W=words(),T=today();
+  const due=W.filter(w=>S.p[w.h]&&S.p[w.h].d<=T);
+  const fresh=W.slice(S.start||0).filter(w=>!S.p[w.h]).slice(0,S.n);
+  const seen=new Set();
+  const merged=[];
+  for(const w of fresh.concat(due)){
+    if(!seen.has(w.h)){seen.add(w.h);merged.push(w);}
+  }
+  return {due,fresh,merged};
+}
+
+function printSheet(list,titleOverride){
+  const cols=Math.min(10,Math.max(5,+S.print.cols||7));
+  const ghosts=Math.min(cols,Math.max(0,+S.print.ghosts||0));
+  const maxRows=cols<=6?8:cols<=8?10:12;
+  const items=(list||[]).slice(0,maxRows);
+  if(!items.length)return alert_('Không có từ nào để in.');
+
+  const el=document.getElementById('print-sheet');
+  const d=new Date().toLocaleDateString('vi-VN');
+  const title=titleOverride||S.print.title||'Phiếu tập viết hôm nay';
+  const availMm=284-8;
+  const rowH=Math.max(19,Math.min(31,+(availMm/items.length).toFixed(1)));
+
+  const rows=items.map((w,idx)=>{
+    const len=[...w.h].length;
+    const ghostMm=len>=3?9.5:len===2?11.5:Math.min(15.5,rowH*.58);
+    const cells=Array.from({length:cols},(_,i)=>{
+      const ghost=i<ghosts?`<span class="ps-ghost" lang="zh" style="font-size:${ghostMm}mm">${esc(w.h)}</span>`:'';
+      return `<div class="ps-cell">${ghost}</div>`;
+    }).join('');
+    return `<div class="ps-row" style="height:${rowH}mm">
+      <div class="ps-meta">
+        <div class="ps-hz" lang="zh">${idx+1}. ${esc(w.h)}</div>
+        <div class="ps-py">${esc(w.y)}</div>
+        <div class="ps-vi">${esc(w.v)}</div>
+      </div>${cells}
+    </div>`;
+  }).join('');
+
+  el.style.setProperty('--cols',String(cols));
+  el.innerHTML=`<div class="ps-head">
+    <b>${esc(title)} (${items.length} từ)</b>
+    <span>Ngày: ${esc(d)}</span>
+    <span>Họ tên: _______________</span>
+  </div>
+  <div class="ps-grid">${rows}</div>
+  <div class="ps-foot">
+    <span>${ghosts} ô đầu đồ nét mờ (mễ tự) · ${cols-ghosts} ô sau tự viết</span>
+    <span>A4 · Scale 100% · Tắt đầu/chân trang</span>
+  </div>`;
+  window.print();
+}
+
+function home(){
+  const W=words(),T=today(),{due,fresh,merged}=getTodayWords(),done=Object.keys(S.p).length;
+  let streak=0,d=S.days.includes(T)?T:T-1;while(S.days.includes(d)){streak++;d--}
+  view(`<h1>Mỗi ngày một chút tiếng Trung</h1><div class="hz" lang="zh">日积月累</div><p class="m">Tích lũy từng ngày</p>
+  <div class="box"><b>${done} / 3000 từ</b><progress max="3000" value="${done}"></progress><p>Chuỗi ngày học: ${streak}. Kho hiện có ${W.length} từ.</p></div>
+  <p><label>Bắt đầu từ số <input id="st" type="number" inputmode="numeric" min="1" max="${W.length}" value="${(S.start||0)+1}" style="width:5em"></label></p><p class="m">${fresh[0]?`Từ mới tiếp theo: số ${W.findIndex(w=>w.h===fresh[0].h)+1}`:'Đã hết từ mới.'}</p>
+  <p><label>Từ mới mỗi lượt <select id="n">${[5,10,15,20].map(n=>`<option ${n==S.n?'selected':''}>${n}</option>`).join('')}</select></label></p>
+  <div class="box">
+    <b>Phiếu in A4 hôm nay (${merged.length} từ: ${fresh.length} mới + ${due.length} ôn)</b>
+    <div class="row-opt">
+      <label>Số ô/hàng <select id="pCols">${[5,6,7,8,9,10].map(v=>`<option value="${v}" ${S.print.cols==v?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label>Ô đồ mờ <select id="pGhosts">${[0,1,2,3,4].map(v=>`<option value="${v}" ${S.print.ghosts==v?'selected':''}>${v}</option>`).join('')}</select></label>
+    </div>
+    <button class="p o" data-a="prToday">In phiếu A4 từ hôm nay</button>
+    <button class="o" data-a="prFresh">Chỉ in ${fresh.length} từ mới hôm nay</button>
+  </div>
+  <button class="p o" data-a="new">Học ${fresh.length} từ mới</button><button class="o" data-a="rev">Ôn ${due.length} từ đến hạn</button>${S.hsk?'':'<button class="p o" data-a="hsk">Tải 3000 từ (cần mạng)</button>'}<button class="o" data-a="again">Học lại từ đã học</button><button class="o" data-a="dict">Tra cách viết chữ Hán</button><button class="o" data-a="add">Thêm từ và sao lưu</button>
+  <p class="m">Dự kiến đủ 3000 từ sau khoảng ${Math.ceil(Math.max(0,3000-done)/S.n)} ngày, nếu mỗi ngày học một lượt.</p>`,
+  {
+    new:()=>fresh.length?learn(fresh,0):alert_('Đã hết từ mới. Hãy thêm từ.'),
+    rev:()=>due.length?practice(mix(due).slice(0,20),0):alert_('Hôm nay chưa có từ cần ôn.'),
+    prToday:()=>printSheet(merged,'Phiếu tập viết hôm nay (mới + ôn)'),
+    prFresh:()=>printSheet(fresh,'Phiếu từ mới hôm nay'),
+    add,dict:()=>dict(),again,hsk:fetchHSK
+  });
+  document.getElementById('st').onchange=e=>{S.start=Math.min(words().length,Math.max(1,Math.floor(+e.target.value)||1))-1;save();home()};
+  document.getElementById('n').onchange=e=>{S.n=+e.target.value;save();home()};
+  document.getElementById('pCols').onchange=e=>{S.print.cols=+e.target.value;save()};
+  document.getElementById('pGhosts').onchange=e=>{S.print.ghosts=+e.target.value;save()};
+}
+function alert_(t){$.insertAdjacentHTML('afterbegin',`<p class="no" role="status">${t}</p>`);scrollTo(0,0)}
+const quit='<button data-a="home">Về trang chính</button>';
+
+function again(){
+  const by=new Map(words().map(w=>[w.h,w])),L=Object.keys(S.p).map(h=>by.get(h)).filter(Boolean).reverse(),last=L.slice(0,S.n);
+  view(`<h1>Học lại từ đã học</h1>`+(L.length?`<button class="p o" data-a="last">Học lại ${last.length} từ gần nhất</button><button class="o" data-a="prLast">In phiếu A4 (${Math.min(last.length,10)} từ gần nhất)</button><p class="m">Hoặc bấm vào một từ bạn quên:</p>`+L.map((w,i)=>`<button data-a="one" data-i="${i}" lang="zh">${esc(w.h)}</button>`).join(''):'<p>Chưa có từ nào. Hãy học từ mới trước, viết xong từ nào thì từ đó hiện ở đây.</p>')+'<br>'+quit,
+  {home,last:()=>learn(last,0,true),prLast:()=>printSheet(last,'Phiếu ôn từ gần nhất'),one:b=>learn([L[b.dataset.i]],0,true)});
+}
+function learn(L,i,re){const w=L[i];
+  view(`<p class="m">Làm quen từ ${i+1}/${L.length} (số ${words().findIndex(o=>o.h===w.h)+1})</p><div class="box"><div class="hz" lang="zh">${esc(w.h)}</div><p>${esc(w.y)}</p><h1>${esc(w.v)}</h1><p lang="zh">${esc(w.x)}</p><button data-a="s">Nghe từ</button><button data-a="x">Nghe câu</button></div><button class="p o" data-a="n">${i+1<L.length?'Từ tiếp theo':'Bắt đầu luyện viết'}</button><button class="o" data-a="pr">In phiếu A4 (${Math.min(L.length,10)} từ này)</button>${quit}`,
+  {s:()=>say(w.h),x:()=>say(w.x),n:()=>i+1<L.length?learn(L,i+1,re):practice(L,0,re),pr:()=>printSheet(L,'Phiếu tập viết lượt này'),home});say(w.h)}
+
+const DEMO={一:'40,150 260,150',二:'80,95 220,95;40,220 260,220',三:'70,70 230,70;85,148 215,148;40,235 260,235',十:'40,140 260,140;150,40 150,270',人:'160,45 130,150 45,260;145,130 190,210 265,255',八:'115,85 95,180 40,255;170,80 200,180 265,250',大:'50,125 250,125;155,40 140,170 50,265;150,140 195,210 260,260',小:'150,40 150,255 120,235;90,120 45,205;210,120 260,200',六:'140,40 170,75;45,115 255,115;120,160 100,215 55,260;180,160 215,205 250,255',七:'45,160 250,115;115,50 115,230 135,250 240,250 240,210',五:'65,70 235,70;145,70 110,250;75,155 205,155 200,250;40,250 260,250',九:'120,50 110,170 45,260;55,120 190,115 170,230 190,250 250,250 255,205'};
+const demoOf=ch=>(S.m||{})[ch]||(DEMO[ch]&&DEMO[ch].split(';').map(s=>s.split(' ').map(p=>p.split(',').map(Number))));
+
+function practice(L,i,re){
+  const w=L[i],head=`<p class="m">Viết, từ ${i+1}/${L.length}</p><progress max="${L.length}" value="${i}"></progress>`;
+  write(w,head,()=>{const T=today(),lv=re?0:((S.p[w.h]||{}).l||0)+1;S.p[w.h]={l:lv,d:T+[1,1,3,7,14,30,60,120][Math.min(lv,7)]};
+    if(!S.days.includes(T))S.days.push(T);save();
+    if(i+1<L.length)practice(L,i+1,re);else view(`<h1>Xong ${L.length} từ!</h1><button class="p o" data-a="re">Học lại ngay ${L.length} từ này</button><button class="o" data-a="pr">In phiếu A4 vừa học</button>${quit}`,{home,pr:()=>printSheet(L,'Phiếu tổng kết vừa học'),re:()=>learn(L,0,true)})});
+}
+
+const C={},load=ch=>C[ch]||(C[ch]=import(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${encodeURIComponent(ch)}.json/+esm`).then(m=>m.default).catch(()=>{delete C[ch];return null}));
+function write(w,head,next){
+  const chars=[...w.h].filter(ch=>/\p{Script=Han}/u.test(ch));if(!chars.length)return next();
+  let k=0,guide=true,strokes=[],data=null,demo=[],anim=null,timer;
+  const msg=t=>document.getElementById('d').textContent=t;
+  const stop=()=>{clearInterval(timer);demo=[];anim=null};
+  view(head+`<p><b>${esc(w.v)}</b> ${esc(w.y)}</p><p class="m" id="c"></p><canvas width="300" height="300" aria-label="Ô tập viết"></canvas><p id="d" class="m" role="status"></p><button class="p" data-a="play">Xem viết mẫu</button><button data-a="g">Ẩn/hiện chữ mẫu</button><button data-a="clr">Viết lại</button><button data-a="rec">Lưu nét tôi vẽ làm mẫu</button><button class="p o" data-a="n">Chữ tiếp theo</button>${quit}<p class="m">Dữ liệu nét: Hanzi Writer / Make Me A Hanzi (giấy phép Arphic).</p>`,
+  {g:()=>{guide=!guide;draw()},clr:()=>{stop();strokes=[];msg('');draw()},home:()=>{stop();home()},play:()=>play(),
+  rec:()=>{if(!strokes.length)return msg('Hãy viết chữ vào ô trước, rồi bấm lưu.');S.m=S.m||{};S.m[chars[k]]=strokes.map(x=>x.map(p=>p.map(Math.round)));save();msg('Đã lưu làm mẫu dự phòng.')},
+  n:()=>{stop();if(++k<chars.length)start();else next()}});
+  const c=$.querySelector('canvas'),g=c.getContext('2d');
+  const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+  const line=x=>{g.beginPath();x.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
+  function draw(){
+    g.clearRect(0,0,300,300);g.strokeStyle=col('--line');g.lineWidth=1;g.setLineDash([6,6]);
+    [[[0,0],[300,300]],[[300,0],[0,300]],[[150,0],[150,300]],[[0,150],[300,150]]].forEach(line);g.setLineDash([]);
+    g.lineCap=g.lineJoin='round';
+    if(data){g.save();g.scale(300/1024,-300/1024);g.translate(0,-900);
+      data.strokes.forEach((d,i)=>{const path=new Path2D(d);
+        if(guide){g.globalAlpha=.18;g.fillStyle=col('--ink');g.fill(path);g.globalAlpha=1}
+        if(anim&&i<=anim.s){g.fillStyle=g.strokeStyle=col('--red');
+          if(i<anim.s)g.fill(path);else{g.save();g.clip(path);g.lineWidth=200;const m=data.medians[i];let left=anim.len;const pts=[m[0]];
+            for(let j=1;j<m.length&&left>0;j++){const a=m[j-1],b=m[j],q=Math.min(1,left/(Math.hypot(b[0]-a[0],b[1]-a[1])||1));pts.push([a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]);left-=Math.hypot(b[0]-a[0],b[1]-a[1])}
+            line(pts);g.restore()}}});
+      g.restore()}
+    else if(guide){g.globalAlpha=.25;g.fillStyle=col('--ink');g.font='240px "Kaiti SC",KaiTi,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(chars[k],150,160);g.globalAlpha=1}
+    g.lineWidth=9;g.strokeStyle=col('--ink');strokes.forEach(line);g.strokeStyle=col('--red');demo.forEach(line);
+  }
+  function play(){
+    stop();strokes=[];
+    if(data){const size=m=>m.reduce((t,p,j)=>j?t+Math.hypot(p[0]-m[j-1][0],p[1]-m[j-1][1]):0,0);anim={s:0,len:0};let wait=0;
+      timer=setInterval(()=>{if(!c.isConnected)return stop();const n=data.strokes.length;
+        if(wait){if(--wait)return;if(anim.s+1>=n){anim.s=n;clearInterval(timer);msg(`Xong ${n} nét. Bấm Viết lại để tự viết.`);return draw()}anim.s++;anim.len=0}
+        anim.len+=35;msg(`Nét ${anim.s+1}/${n}`);draw();if(anim.len>=size(data.medians[anim.s])+100)wait=8},30);return}
+    const src=demoOf(chars[k]);if(!src){draw();return msg('Chưa tải được nét của chữ này. Kiểm tra mạng rồi bấm lại.')}
+    let s=0,i=0;demo=[[src[0][0]]];msg('Đang vẽ mẫu dự phòng…');
+    timer=setInterval(()=>{if(!c.isConnected)return stop();if(++i<src[s].length)demo[s].push(src[s][i]);else if(++s<src.length){i=0;demo.push([src[s][0]])}else clearInterval(timer);draw()},60);
+    load(chars[k]).then(d=>{if(d&&c.isConnected){data=d}});
+  }
+  function start(){
+    const ch=chars[k];data=null;strokes=[];guide=true;document.getElementById('c').textContent=`Chữ ${k+1}/${chars.length}: ${ch}`;msg('Đang tải nét chữ…');draw();
+    load(ch).then(d=>{if(!c.isConnected||chars[k]!==ch)return;data=d;if(!strokes.length)play()});
+  }
+  let cur;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+  c.onpointerdown=e=>{stop();msg('');c.setPointerCapture(e.pointerId);cur=[pos(e)];strokes.push(cur);draw()};c.onpointermove=e=>{if(cur){cur.push(pos(e));draw()}};c.onpointerup=c.onpointercancel=()=>cur=null;start();
+}
+function dict(q=''){
+  view(`<h1>Tra chữ Hán</h1><input id="q" aria-label="Chữ Hán cần tra" placeholder="Ví dụ 爱" value="${esc(q)}"><button class="p o" data-a="go">Tra</button><div id="r" role="status"></div>${quit}`,{home,go});
+  const inp=document.getElementById('q'),r=document.getElementById('r');inp.onkeydown=e=>{if(e.key==='Enter')go()};if(q)go();
+  function go(){
+    const h=inp.value.trim();if(!/\p{Script=Han}/u.test(h))return r.innerHTML='<p class="no">Hãy nhập ít nhất một chữ Hán.</p>';
+    const hit=words().filter(w=>w.h.includes(h)||w.x.includes(h)),exact=hit.find(w=>w.h===h);
+    const card=(t,m)=>`<div class="box"><p lang="zh" style="font-size:1.4rem">${esc(t)}</p><p class="m">${esc(m)}</p><button data-say="${esc(t)}">Đọc câu</button></div>`;
+    r.innerHTML=`<div class="hz" lang="zh">${esc(h)}</div>${exact?`<p>${esc(exact.y)}, ${esc(exact.v)}</p>`:''}<button data-say="${esc(h)}">Đọc</button><button id="wr">Xem viết mẫu</button><h1>Gợi ý ghép câu</h1>`+(hit.slice(0,5).map(w=>card(w.x,`Từ ${w.h} (${w.y}): ${w.v}`)).join('')||'<p class="m">Kho từ chưa có câu chứa chữ này.</p>')+'<div id="on"><p class="m">Đang tìm thêm câu trên mạng…</p></div>';
+    const bind=()=>r.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));bind();
+    document.getElementById('wr').onclick=()=>write({h,v:'',y:''},'',()=>dict(h));
+    const on=document.getElementById('on');
+    fetch('https://api.tatoeba.org/v1/sentences?lang=cmn&sort=relevance&limit=5&q='+encodeURIComponent(h))
+    .then(x=>{if(!x.ok)throw 0;return x.json()}).then(j=>{if(!on.isConnected)return;
+      const L=(j.data||[]).filter(a=>a.text.includes(h)).map(a=>{const t=(a.translations||[]).flat(),m=t.find(x=>x.lang==='vie')||t.find(x=>x.lang==='eng');return card(a.text,m?m.text:'(chưa có bản dịch)')});
+      on.innerHTML=L.length?L.join('')+'<p class="m">Câu từ Tatoeba.org (CC BY 2.0 FR).</p>':'<p class="m">Không tìm thấy thêm câu trên mạng.</p>';bind()})
+    .catch(()=>{if(on.isConnected)on.innerHTML='<p class="m">Chưa lấy được câu trên mạng.</p>'});
+  }
+}
+function add(){
+  view(`<h1>Thêm từ</h1><p class="m">Mỗi dòng: 汉字|pinyin|nghĩa|câu ví dụ</p><textarea id="t" rows="7" placeholder="朋友|péngyou|bạn bè|他是我的朋友。"></textarea><button class="p o" data-a="imp">Thêm vào kho</button>
+  <h1>Sao lưu</h1><p class="m">Định dạng rút gọn ZH1 (không kèm kho HSK 3000; vẫn nhận mã JSON cũ).</p><textarea id="b" rows="4" aria-label="Mã sao lưu"></textarea><button data-a="ex">Tạo mã sao lưu</button><button data-a="re">Khôi phục từ mã</button><p id="f" role="status"></p>${quit}`,
+  {
+    home,
+    imp:()=>{const have=new Set(words().map(w=>w.h)),t=document.getElementById('t');let n=0;t.value.split('\n').forEach(l=>{const a=l.split('|').map(s=>s.trim());if(a[0]&&a[1]&&a[2]&&!have.has(a[0])){S.extra.push(a.join('|'));have.add(a[0]);n++}});save();document.getElementById('f').textContent=`Đã thêm ${n} từ.`},
+    ex:()=>{const b=document.getElementById('b');b.value=exportBackup();b.select()},
+    re:()=>{try{importBackup(document.getElementById('b').value);save();home()}catch(e){document.getElementById('f').textContent='Mã không hợp lệ. Hãy dán lại toàn bộ mã.'}}
+  });
+}
+home();
+</script>
+</html>
