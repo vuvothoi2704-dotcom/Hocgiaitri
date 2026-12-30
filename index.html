@@ -46,6 +46,16 @@
     .rad-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);cursor:pointer;text-align:left}
     .rad-item:hover{border-color:var(--blue)}
     .stroke-status{font-size:.88rem;color:var(--mute);text-align:center;min-height:1.4em}
+    .hist-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .hist-meta{font-size:.85rem;color:var(--mute)}
+    .hist-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+    .hist-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+    .hist-open{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+    .hist-open:focus-visible{outline:3px solid var(--jade);border-radius:6px}
+    .hist-char{font:500 1.9rem/1 "Noto Serif SC",serif;color:var(--ink)}
+    .hist-badges{font-size:.8rem;color:var(--mute)}
+    .hist-del{padding:6px 9px;font-size:.82rem}
+    .live-stat{font-size:.85rem;color:var(--jade);font-weight:600;margin-top:6px}
   </style>
 </head>
 <body>
@@ -123,8 +133,20 @@
               <div id="outStory" style="margin-top:4px;font-weight:600">女 (bộ ý: phụ nữ) + 马 (bộ âm: mã/ngựa) → mẹ.</div>
             </div>
             <div id="outParts" style="font-size:.92rem;color:var(--mute)"></div>
+            <div class="live-stat" id="lookupStats" aria-live="polite">Nghe: 0 lần · Viết: 0 lần</div>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="hist-head">
+          <div>
+            <h3 style="margin:0">Lịch sử từ mới (tự lưu khi nghe &gt; 4 lần hoặc viết &gt; 2 lần)</h3>
+            <div class="hist-meta" id="histMeta">Chưa có từ nào đạt ngưỡng lưu tự động.</div>
+          </div>
+          <button type="button" id="btnClearHistory">Xóa lịch sử</button>
+        </div>
+        <div class="hist-list" id="histList"></div>
       </div>
 
       <div class="card">
@@ -309,10 +331,80 @@
       ["亻","Nhân đứng","你"],["女","Nữ","妈"],["讠","Ngôn","请"],["口","Khẩu","问"],
       ["日","Nhật","明"],["木","Mộc","休"],["宀","Miên","家"],["氵","Thủy","水"]
     ];
+    const HIST_KEY = "zh-lookup-history-v1";
+    const LISTEN_THRESHOLD = 4; // lưu khi nghe > 4 lần (từ lần 5)
+    const WRITE_THRESHOLD = 2;  // lưu khi viết > 2 lần (từ lần 3)
+
+    let lookupActivity = {};
+    try { lookupActivity = JSON.parse(localStorage.getItem(HIST_KEY)) || {}; } catch (e) {}
+    const saveActivity = () => { try { localStorage.setItem(HIST_KEY, JSON.stringify(lookupActivity)); } catch (e) {} };
+
+    function getMeaningSummary(ch){
+      const item = HANZI_DB[ch];
+      return item ? `${item.py} · ${item.vi}` : "Chữ tra tự do";
+    }
+
+    function updateLookupStatsUI(ch){
+      const rec = lookupActivity[ch] || { listens: 0, writes: 0, saved: false };
+      const reasons = [];
+      if (rec.listens > LISTEN_THRESHOLD) reasons.push(`nghe > ${LISTEN_THRESHOLD} lần`);
+      if (rec.writes > WRITE_THRESHOLD) reasons.push(`viết > ${WRITE_THRESHOLD} lần`);
+      const flag = rec.saved ? ` · Đã lưu lịch sử (${reasons.join(", ") || "đạt ngưỡng"})` : "";
+      $("lookupStats").textContent = `Nghe: ${rec.listens} lần · Viết: ${rec.writes} lần${flag}`;
+    }
+
+    function renderHistory(){
+      const entries = Object.entries(lookupActivity)
+        .filter(([, v]) => v && v.saved)
+        .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+
+      $("histMeta").textContent = entries.length
+        ? `Đang lưu ${entries.length} từ khó/từ mới (ngưỡng: nghe > ${LISTEN_THRESHOLD} lần hoặc viết > ${WRITE_THRESHOLD} lần).`
+        : "Chưa có từ nào đạt ngưỡng lưu tự động.";
+
+      if (!entries.length) {
+        $("histList").innerHTML = `<p style="margin:0">Khi bạn bấm 🔊 đọc quá ${LISTEN_THRESHOLD} lần hoặc tô/viết lại một chữ quá ${WRITE_THRESHOLD} lần, từ đó sẽ tự động hiện ở đây.</p>`;
+        return;
+      }
+
+      $("histList").innerHTML = entries.map(([ch, v]) => {
+        const why = [];
+        if (v.listens > LISTEN_THRESHOLD) why.push(`nghe ${v.listens}x`);
+        if (v.writes > WRITE_THRESHOLD) why.push(`viết ${v.writes}x`);
+        return `
+          <div class="hist-item">
+            <button type="button" class="hist-open" data-hist-open="${ch}">
+              <span class="hist-char">${ch}</span>
+              <span>
+                <div style="font-weight:700;font-size:.92rem">${getMeaningSummary(ch)}</div>
+                <div class="hist-badges">🔊 ${v.listens} · ✍️ ${v.writes} (${why.join(", ")})</div>
+              </span>
+            </button>
+            <button type="button" class="hist-del" data-hist-del="${ch}" aria-label="Xóa ${ch} khỏi lịch sử">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function recordActivity(ch, type){
+      if (!ch) return;
+      const curRec = lookupActivity[ch] || { listens: 0, writes: 0, saved: false, updatedAt: 0 };
+      if (type === "listen") curRec.listens += 1;
+      if (type === "write") curRec.writes += 1;
+      if (curRec.listens > LISTEN_THRESHOLD || curRec.writes > WRITE_THRESHOLD) {
+        curRec.saved = true;
+      }
+      curRec.updatedAt = Date.now();
+      lookupActivity[ch] = curRec;
+      saveActivity();
+      if (ch === curHanzi) updateLookupStatsUI(ch);
+      renderHistory();
+    }
+
     let curHanzi = "妈", svgGhostOn = true, mediansCache = {}, curMedians = [];
     let demoRaf = 0, visibleCount = 0, userPolylines = [];
     const svgEl = $("drawSvg"), NS = "http://www.w3.org/2000/svg";
-    let svgDraw = false;
+    let svgDraw = false, activeStrokePoints = 0;
 
     function stopDemo(){ cancelAnimationFrame(demoRaf); demoRaf = 0; }
 
@@ -427,6 +519,7 @@
       curMedians = [];
       $("svgGhost").textContent = ch;
       $("outChar").textContent = ch;
+      updateLookupStatsUI(ch);
       renderSvg(-1, 1);
 
       const item = HANZI_DB[ch];
@@ -465,6 +558,7 @@
     $("btnAnalyze").addEventListener("click",()=>analyzeHanzi($("charInput").value));
     $("charInput").addEventListener("keydown",e=>{if(e.key==="Enter")analyzeHanzi(e.target.value)});
     $("btnSpeak").addEventListener("click",()=>{
+      recordActivity(curHanzi, "listen");
       if(!window.speechSynthesis)return;
       const u=new SpeechSynthesisUtterance(curHanzi);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);
     });
@@ -494,6 +588,37 @@
     $("radGrid").innerHTML = RADICALS.map(r=>`<button type="button" class="rad-item" data-rad="${r[2]}"><div class="zh" style="font-size:1.5rem;color:var(--blue)">${r[0]}</div><b>${r[1]}</b><div style="font-size:.82rem;color:var(--mute)">Mẫu: ${r[2]}</div></button>`).join("");
     $("radGrid").addEventListener("click",e=>{const ex=e.target.closest("button")?.dataset.rad;if(ex){$("charInput").value=ex;analyzeHanzi(ex)}});
 
+    $("histList").addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.dataset.histOpen) {
+        const ch = btn.dataset.histOpen;
+        $("charInput").value = ch;
+        analyzeHanzi(ch);
+      } else if (btn.dataset.histDel) {
+        const ch = btn.dataset.histDel;
+        delete lookupActivity[ch];
+        saveActivity();
+        if (ch === curHanzi) updateLookupStatsUI(ch);
+        renderHistory();
+      }
+    });
+
+    let clearHistArmed = false;
+    $("btnClearHistory").addEventListener("click", e => {
+      if (!clearHistArmed) {
+        clearHistArmed = true;
+        e.target.textContent = "Bấm lần nữa để xóa";
+        return;
+      }
+      clearHistArmed = false;
+      e.target.textContent = "Xóa lịch sử";
+      lookupActivity = {};
+      saveActivity();
+      updateLookupStatsUI(curHanzi);
+      renderHistory();
+    });
+
     const svgPt = e => {
       const r = svgEl.getBoundingClientRect();
       const t = (e.touches && e.touches.length) ? e.touches[0] : e;
@@ -501,17 +626,23 @@
     };
     const svgStart = e => {
       stopDemo();
-      e.preventDefault();svgDraw=true;
+      e.preventDefault();svgDraw=true;activeStrokePoints=1;
       userPolylines.push(svgPt(e));
       renderSvg(-1, 1);
     };
     const svgMove = e => {
       if(!svgDraw||!userPolylines.length)return;
-      e.preventDefault();
+      e.preventDefault();activeStrokePoints += 1;
       userPolylines[userPolylines.length-1] += " " + svgPt(e);
       renderSvg(-1, 1);
     };
-    const svgEnd = () => {svgDraw=false;};
+    const svgEnd = () => {
+      if (svgDraw && activeStrokePoints >= 3) {
+        recordActivity(curHanzi, "write");
+      }
+      svgDraw = false;
+      activeStrokePoints = 0;
+    };
     svgEl.addEventListener("touchstart",svgStart,{passive:false});
     svgEl.addEventListener("touchmove",svgMove,{passive:false});
     svgEl.addEventListener("touchend",svgEnd);
@@ -532,6 +663,7 @@
       $("svgGhost").style.display = svgGhostOn ? "flex" : "none";
     });
 
+    renderHistory();
     analyzeHanzi("妈");
   </script>
 </body>
