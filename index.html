@@ -19,9 +19,10 @@
     .tab-btn{font:700 0.92rem/1.2 "Be Vietnam Pro",system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer}
     .tab-btn.active{background:var(--jade);border-color:var(--jade);color:var(--on)}
     .tab-panel{display:none}.tab-panel.active{display:block}
-    button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer}
+    button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 13px;cursor:pointer}
     button.p{background:var(--jade);border-color:var(--jade);color:var(--on)}
     button.b{background:var(--blue);border-color:var(--blue);color:#fff}
+    button:disabled{opacity:.45;cursor:not-allowed}
     button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--jade)}
     details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 12px}
     summary{padding:12px 0;cursor:pointer;font-weight:600}
@@ -37,19 +38,20 @@
     .lookup-input{flex:1 1 220px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:1.1rem}
     .grid2{display:grid;grid-template-columns:308px 1fr;gap:18px;align-items:start}
     @media(max-width:720px){.grid2{grid-template-columns:1fr}}
-    .svg-box{position:relative;width:296px;height:296px;margin:0 auto;border:2px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;touch-action:none}
-    .svg-ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 12rem "Noto Serif SC",serif;color:rgba(128,128,128,.22);pointer-events:none}
+    .svg-box{position:relative;width:296px;height:296px;margin:0 auto;border:2px solid var(--red);border-radius:12px;background:var(--card);overflow:hidden;touch-action:none}
+    .svg-ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 12rem "Noto Serif SC",serif;color:rgba(128,128,128,.22);pointer-events:none;z-index:1}
     #drawSvg{position:relative;z-index:2;width:100%;height:100%;display:block;touch-action:none}
     .formula{background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.25);border-radius:10px;padding:12px;margin:10px 0}
     .rad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
     .rad-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);cursor:pointer;text-align:left}
     .rad-item:hover{border-color:var(--blue)}
+    .stroke-status{font-size:.88rem;color:var(--mute);text-align:center;min-height:1.4em}
   </style>
 </head>
 <body>
   <main>
     <h1>Hocgiaitri — Lộ trình &amp; Tra cứu Chữ Hán</h1>
-    <p>Một file duy nhất cho cả 2 phần. Khi có bài mới, chỉ cần dán thêm vào <code>EXTRA_LESSONS</code> hoặc <code>EXTRA_HANZI</code> ở cuối script.</p>
+    <p>Một file duy nhất cho cả 2 phần. Khi có bài mới, chỉ cần dán thêm vào <code>EXTRA_LESSONS</code> hoặc <code>EXTRA_HANZI</code>.</p>
 
     <div class="tabs" role="tablist">
       <button type="button" class="tab-btn active" data-tab="roadmap">Phần 1: Lộ trình &amp; Ô kẻ đỏ</button>
@@ -81,7 +83,7 @@
     <section id="panel-lookup" class="tab-panel">
       <div class="card">
         <div class="lookup-bar">
-          <input id="charInput" class="lookup-input" type="text" maxlength="8" placeholder="Dán 1 chữ Hán bất kỳ (VD: 妈, 好, 休, 明, 信...)">
+          <input id="charInput" class="lookup-input" type="text" maxlength="12" placeholder="Dán chữ Hán bất kỳ (VD: 妈, 国, 赢, 谢, 学...)">
           <button type="button" class="b" id="btnAnalyze">Phân tích &amp; Tập viết</button>
           <button type="button" id="btnSpeak">🔊 Đọc</button>
         </div>
@@ -93,12 +95,21 @@
               <div class="svg-ghost" id="svgGhost">妈</div>
               <svg id="drawSvg" viewBox="0 0 296 296" xmlns="http://www.w3.org/2000/svg"></svg>
             </div>
+
             <div class="row" style="justify-content:center">
-              <button type="button" id="undoSvg">Hoàn tác 1 nét</button>
-              <button type="button" id="clrSvg">Xóa ô ly</button>
+              <button type="button" class="b" id="btnDemo">Vẽ mẫu</button>
+              <button type="button" id="btnPrevStroke">← Tách lùi</button>
+              <button type="button" id="btnNextStroke">Tách nét →</button>
+              <button type="button" id="btnAllStrokes">Hiện đủ nét</button>
+            </div>
+            <div class="row" style="justify-content:center;padding-top:0">
+              <button type="button" id="undoSvg">Hoàn tác nét tô</button>
+              <button type="button" id="clrSvg">Xoá ô ly</button>
               <button type="button" id="toggleSvgGhost">Ẩn/hiện chữ mờ</button>
             </div>
+            <div class="stroke-status" id="svgStatus">Đang tải dữ liệu nét…</div>
           </div>
+
           <div>
             <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px">
               <div class="zh" id="outChar" style="font-size:3.2rem;line-height:1">妈</div>
@@ -124,15 +135,9 @@
   </main>
 
   <script>
-    /* =====================================================================
-       KHU VỰC DÁN NỘI DUNG MỚI SAU NÀY (không cần sửa phần giao diện)
-       - EXTRA_LESSONS: [ ["Tên chặng", "Mô tả", [ ["Tên bài", "Chữ|Pinyin|Nghĩa;..."] ]] ]
-       - EXTRA_HANZI:   { "字": { py:"...", vi:"...", story:"...", parts:["bộ 1","bộ 2"] } }
-       ===================================================================== */
     const EXTRA_LESSONS = [];
     const EXTRA_HANZI = {};
 
-    // --- TABS ---
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -142,7 +147,6 @@
       });
     });
 
-    // --- PHẦN 1: LỘ TRÌNH & Ô KẺ ĐỎ ---
     const S = [
       ["Chặng 1: Phát âm và nét chữ","Tuần 1–3. Học thanh mẫu, vận mẫu, 4 thanh điệu và các nét cơ bản.",[
         ["Bốn thanh điệu","妈|mā|mẹ;麻|má|cây gai;马|mǎ|ngựa;骂|mà|mắng"],
@@ -260,7 +264,6 @@
     new MutationObserver(paint).observe(document.documentElement,{attributes:true});
     document.addEventListener("visibilitychange",draw);
 
-    // --- PHẦN 2: TRA CỨU & GHÉP BỘ ---
     const HANZI_DB = Object.assign({
       "妈": { py:"mā", vi:"Mẹ", story:"女 (bộ ý: phụ nữ) + 马 (bộ âm: mã/ngựa) → mẹ.", parts:["女: phụ nữ","马: mã (ngựa)"] },
       "好": { py:"hǎo", vi:"Tốt / Đẹp / Khỏe", story:"女 (phụ nữ) + 子 (con) → có mẹ có con là tốt lành.", parts:["女: phụ nữ","子: con cái"] },
@@ -273,16 +276,126 @@
       ["亻","Nhân đứng","你"],["女","Nữ","妈"],["讠","Ngôn","请"],["口","Khẩu","问"],
       ["日","Nhật","明"],["木","Mộc","休"],["宀","Miên","家"],["氵","Thủy","水"]
     ];
-    let curHanzi = "妈", svgGhostOn = true;
+    let curHanzi = "妈", svgGhostOn = true, mediansCache = {}, curMedians = [];
+    let demoRaf = 0, visibleCount = 0, userPolylines = [];
     const svgEl = $("drawSvg"), NS = "http://www.w3.org/2000/svg";
-    let svgCur = null, svgDraw = false;
+    let svgDraw = false;
 
-    function analyzeHanzi(raw){
+    function stopDemo(){ cancelAnimationFrame(demoRaf); demoRaf = 0; }
+
+    function toSvgPts(median){
+      return median.map(([x,y]) => `${(x/10.24*2.96).toFixed(1)},${((900-y)/10.24*2.96).toFixed(1)}`).join(" ");
+    }
+
+    function renderSvg(partialIdx = -1, partialRatio = 1){
+      svgEl.innerHTML = "";
+      const grid = document.createElementNS(NS,"path");
+      grid.setAttribute("d","M0,0 L296,296 M296,0 L0,296 M148,0 L148,296 M0,148 L296,148");
+      grid.setAttribute("stroke","rgba(196,56,58,.28)");
+      grid.setAttribute("stroke-width","1.2");
+      grid.setAttribute("stroke-dasharray","6,6");
+      svgEl.appendChild(grid);
+
+      curMedians.forEach((m, i) => {
+        if(!m.length) return;
+        const showFull = i < visibleCount;
+        const showPartial = (i === partialIdx && partialRatio > 0);
+        if(!showFull && !showPartial) return;
+
+        let pts = m;
+        if(showPartial && partialRatio < 1){
+          const take = Math.max(1, Math.ceil(m.length * partialRatio));
+          pts = m.slice(0, take);
+        }
+        const poly = document.createElementNS(NS,"polyline");
+        poly.setAttribute("fill","none");
+        poly.setAttribute("stroke", showPartial ? "#c4383a" : "#0d7059");
+        poly.setAttribute("stroke-width","14");
+        poly.setAttribute("stroke-linecap","round");
+        poly.setAttribute("stroke-linejoin","round");
+        poly.setAttribute("opacity", showPartial ? "0.95" : "0.35");
+        poly.setAttribute("points", toSvgPts(pts));
+        svgEl.appendChild(poly);
+
+        const [sx, sy] = [m[0][0]/10.24*2.96, (900-m[0][1])/10.24*2.96];
+        const dot = document.createElementNS(NS,"circle");
+        dot.setAttribute("cx",sx.toFixed(1));dot.setAttribute("cy",sy.toFixed(1));dot.setAttribute("r","10");
+        dot.setAttribute("fill","#c4383a");
+        svgEl.appendChild(dot);
+        const txt = document.createElementNS(NS,"text");
+        txt.setAttribute("x",sx.toFixed(1));txt.setAttribute("y",(sy+4).toFixed(1));
+        txt.setAttribute("text-anchor","middle");txt.setAttribute("font-size","11");
+        txt.setAttribute("font-weight","700");txt.setAttribute("fill","#fff");
+        txt.textContent = String(i+1);
+        svgEl.appendChild(txt);
+      });
+
+      userPolylines.forEach(ptsStr => {
+        const poly = document.createElementNS(NS,"polyline");
+        poly.setAttribute("fill","none");
+        poly.setAttribute("stroke","currentColor");
+        poly.setAttribute("stroke-width","10");
+        poly.setAttribute("stroke-linecap","round");
+        poly.setAttribute("stroke-linejoin","round");
+        poly.setAttribute("points", ptsStr);
+        svgEl.appendChild(poly);
+      });
+    }
+
+    async function loadMedians(ch){
+      if(mediansCache[ch]) return mediansCache[ch];
+      const r = await fetch("https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/" + encodeURIComponent(ch) + ".json");
+      if(!r.ok) throw new Error("no data");
+      const d = await r.json();
+      mediansCache[ch] = d.medians || [];
+      return mediansCache[ch];
+    }
+
+    function playDemo(){
+      stopDemo();
+      if(!curMedians.length){
+        $("svgStatus").textContent = "Chữ này chưa có dữ liệu nét mẫu — hãy tô theo chữ mờ.";
+        return;
+      }
+      userPolylines = [];
+      visibleCount = 0;
+      const total = curMedians.length;
+      let idx = 0, start = 0;
+      const dur = 520;
+
+      const step = (ts) => {
+        if(!start) start = ts;
+        const p = Math.min(1, (ts - start) / dur);
+        renderSvg(idx, p);
+        $("svgStatus").textContent = `Đang vẽ mẫu: nét ${idx + 1}/${total}`;
+        if(p < 1){
+          demoRaf = requestAnimationFrame(step);
+        }else{
+          visibleCount = idx + 1;
+          idx++;
+          start = 0;
+          if(idx < total){
+            demoRaf = requestAnimationFrame(step);
+          }else{
+            renderSvg(-1, 1);
+            $("svgStatus").textContent = `Hoàn tất ${total} nét. Bấm “Tách nét →” để xem từng nét.`;
+          }
+        }
+      };
+      demoRaf = requestAnimationFrame(step);
+    }
+
+    async function analyzeHanzi(raw){
+      stopDemo();
       const ch = [...(raw||"").trim()][0] || "妈";
       curHanzi = ch;
-      svgEl.innerHTML = "";
+      userPolylines = [];
+      visibleCount = 0;
+      curMedians = [];
       $("svgGhost").textContent = ch;
       $("outChar").textContent = ch;
+      renderSvg(-1, 1);
+
       const item = HANZI_DB[ch];
       if(item){
         $("outPy").textContent = item.py;
@@ -290,20 +403,59 @@
         $("outStory").textContent = item.story;
         $("outParts").innerHTML = item.parts.map(p=>`<div>• ${p}</div>`).join("");
       }else{
-        $("outPy").textContent = "Chưa có trong từ điển offline";
-        $("outVi").textContent = "Tự ghép bộ & tô theo chữ mờ";
-        $("outStory").textContent = `Tách "${ch}" thành bộ trái/phải hoặc trên/dưới rồi đặt 1 câu chuyện ngắn.`;
+        $("outPy").textContent = "Chữ dán tự do";
+        $("outVi").textContent = "Tra nét mẫu & tập viết";
+        $("outStory").textContent = `Tách "${ch}" thành bộ trái/phải hoặc trên/dưới rồi bấm “Vẽ mẫu” hoặc “Tách nét →”.`;
         $("outParts").innerHTML = "";
+      }
+
+      $("svgStatus").textContent = `Đang tải nét mẫu cho "${ch}"…`;
+      try{
+        const m = await loadMedians(ch);
+        if(curHanzi !== ch) return;
+        curMedians = m;
+        visibleCount = m.length;
+        renderSvg(-1, 1);
+        $("svgStatus").textContent = `"${ch}" có ${m.length} nét. Bấm “Vẽ mẫu” để xem hoạt họa.`;
+        $("btnDemo").disabled = $("btnNextStroke").disabled = $("btnAllStrokes").disabled = false;
+      }catch{
+        if(curHanzi !== ch) return;
+        curMedians = [];
+        renderSvg(-1, 1);
+        $("svgStatus").textContent = `Không tải được nét mẫu cho "${ch}" (offline hoặc chữ hiếm).`;
+        $("btnDemo").disabled = $("btnNextStroke").disabled = $("btnAllStrokes").disabled = true;
       }
     }
 
-    $("quickChips").innerHTML = ["妈","好","休","明","信"].map(k=>`<button type="button" class="zh" data-q="${k}">${k}</button>`).join("");
+    $("quickChips").innerHTML = ["妈","好","休","明","信","国","谢","学"].map(k=>`<button type="button" class="zh" data-q="${k}">${k}</button>`).join("");
     $("quickChips").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.q;if(k){$("charInput").value=k;analyzeHanzi(k)}});
     $("btnAnalyze").addEventListener("click",()=>analyzeHanzi($("charInput").value));
     $("charInput").addEventListener("keydown",e=>{if(e.key==="Enter")analyzeHanzi(e.target.value)});
     $("btnSpeak").addEventListener("click",()=>{
       if(!window.speechSynthesis)return;
       const u=new SpeechSynthesisUtterance(curHanzi);u.lang="zh-CN";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);
+    });
+
+    $("btnDemo").addEventListener("click", playDemo);
+    $("btnNextStroke").addEventListener("click", ()=>{
+      stopDemo();
+      if(!curMedians.length) return;
+      visibleCount = Math.min(curMedians.length, visibleCount + 1);
+      renderSvg(-1, 1);
+      $("svgStatus").textContent = `Đang tách nét: ${visibleCount}/${curMedians.length}`;
+    });
+    $("btnPrevStroke").addEventListener("click", ()=>{
+      stopDemo();
+      if(!curMedians.length) return;
+      visibleCount = Math.max(0, visibleCount - 1);
+      renderSvg(-1, 1);
+      $("svgStatus").textContent = `Đang tách nét: ${visibleCount}/${curMedians.length}`;
+    });
+    $("btnAllStrokes").addEventListener("click", ()=>{
+      stopDemo();
+      visibleCount = curMedians.length;
+      renderSvg(-1, 1);
+      $("svgStatus").textContent = `Đang hiện đủ ${curMedians.length} nét.`;
     });
 
     $("radGrid").innerHTML = RADICALS.map(r=>`<button type="button" class="rad-item" data-rad="${r[2]}"><div class="zh" style="font-size:1.5rem;color:var(--blue)">${r[0]}</div><b>${r[1]}</b><div style="font-size:.82rem;color:var(--mute)">Mẫu: ${r[2]}</div></button>`).join("");
@@ -315,23 +467,38 @@
       return (((t.clientX - r.left)/r.width)*296).toFixed(1)+","+(((t.clientY - r.top)/r.height)*296).toFixed(1);
     };
     const svgStart = e => {
+      stopDemo();
       e.preventDefault();svgDraw=true;
-      svgCur=document.createElementNS(NS,"polyline");
-      svgCur.setAttribute("fill","none");svgCur.setAttribute("stroke","currentColor");
-      svgCur.setAttribute("stroke-width","10");svgCur.setAttribute("stroke-linecap","round");svgCur.setAttribute("stroke-linejoin","round");
-      svgCur.setAttribute("points",svgPt(e));svgEl.appendChild(svgCur);
+      userPolylines.push(svgPt(e));
+      renderSvg(-1, 1);
     };
-    const svgMove = e => {if(!svgDraw||!svgCur)return;e.preventDefault();svgCur.setAttribute("points",svgCur.getAttribute("points")+" "+svgPt(e));};
-    const svgEnd = () => {svgDraw=false;svgCur=null;};
+    const svgMove = e => {
+      if(!svgDraw||!userPolylines.length)return;
+      e.preventDefault();
+      userPolylines[userPolylines.length-1] += " " + svgPt(e);
+      renderSvg(-1, 1);
+    };
+    const svgEnd = () => {svgDraw=false;};
     svgEl.addEventListener("touchstart",svgStart,{passive:false});
     svgEl.addEventListener("touchmove",svgMove,{passive:false});
     svgEl.addEventListener("touchend",svgEnd);
     svgEl.addEventListener("mousedown",svgStart);
     window.addEventListener("mousemove",svgMove);
     window.addEventListener("mouseup",svgEnd);
-    $("undoSvg").addEventListener("click",()=>{if(svgEl.lastChild)svgEl.removeChild(svgEl.lastChild)});
-    $("clrSvg").addEventListener("click",()=>{svgEl.innerHTML=""});
-    $("toggleSvgGhost").addEventListener("click",()=>{svgGhostOn=!svgGhostOn;$("svgGhost").style.display=svgGhostOn?"flex":"none"});
+
+    $("undoSvg").addEventListener("click",()=>{userPolylines.pop();renderSvg(-1,1)});
+    $("clrSvg").addEventListener("click",()=>{
+      stopDemo();
+      userPolylines = [];
+      visibleCount = 0;
+      renderSvg(-1, 1);
+      $("svgStatus").textContent = "Đã xoá ô ly. Bấm “Vẽ mẫu” hoặc “Tách nét →” để xem lại.";
+    });
+    $("toggleSvgGhost").addEventListener("click",()=>{
+      svgGhostOn = !svgGhostOn;
+      $("svgGhost").style.display = svgGhostOn ? "flex" : "none";
+    });
+
     analyzeHanzi("妈");
   </script>
 </body>
